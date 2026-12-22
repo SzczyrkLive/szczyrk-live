@@ -94,17 +94,58 @@ def main():
         "weather_center": center,
         "weather_summit": summit,
         "resorts": [
-            {"name": "Szczyrk Mountain Resort", "note": "Sprawdź oficjalny komunikat", "status": "info"},
-            {"name": "COS Skrzyczne", "note": "Sprawdź oficjalny komunikat", "status": "info"},
-            {"name": "Beskid Sport Arena", "note": "Sprawdź oficjalny komunikat", "status": "info"}
+            {
+                "name": "Szczyrk Mountain Resort",
+                "note": "Sprawdź trasy",
+                "status": "open",
+                "url": "https://www.szczyrkowski.pl/osrodek/warunki-narciarskie"
+            },
+            {
+                "name": "COS Skrzyczne",
+                "note": "Sprawdź wyciągi",
+                "status": "open",
+                "url": "https://skrzyczne.cos.pl/warunki-narciarskie"
+            },
+            {
+                "name": "Beskid Sport Arena",
+                "note": "Sprawdź stok",
+                "status": "open",
+                "url": "https://beskidsportarena.pl/warunki-narciarskie/"
+            }
         ],
         "traffic": [
-            {"route": "Z Bielska-Białej", "time": "Sprawdź mapy", "state": "norm"},
-            {"route": "Z Żywca (Salmopol)", "time": "Sprawdź mapy", "state": "norm"}
+            {
+                "route": "Z Bielska-Białej (przez Buczkowice)",
+                "time": "Sprawdź korek",
+                "url": "https://www.google.com/maps/dir/Bielsko-Bia%C5%82a/Szczyrk/"
+            },
+            {
+                "route": "Z Wisły (przez Salmopol / Biały Krzyż)",
+                "time": "Sprawdź drogę",
+                "url": "https://www.google.com/maps/dir/Wis%C5%82a/Szczyrk/"
+            },
+            {
+                "route": "Z Żywca (przez Łodygowice)",
+                "time": "Sprawdź korek",
+                "url": "https://www.google.com/maps/dir/%C5%BBywiec/Szczyrk/"
+            }
         ],
         "parkings": [
-            {"name": "Parking pod Gondolą", "url": "https://maps.google.com/?q=Szczyrk+Gondola+Parking", "status": "Otwarty"},
-            {"name": "Parking Solisko", "url": "https://maps.google.com/?q=Szczyrk+Solisko+Parking", "status": "Otwarty"}
+            {
+                "name": "Parking pod Gondolą",
+                "url": "https://maps.google.com/?q=Szczyrk+Gondola+Parking",
+                "status": "Otwarty"
+            },
+            {
+                "name": "Parking Solisko",
+                "url": "https://maps.google.com/?q=Szczyrk+Solisko+Parking",
+                "status": "Otwarty"
+            },
+            {
+                "name": "Parking Salmopol / Biały Krzyż",
+                "url": "https://maps.google.com/?q=Przelecz+Salmopolska+Bialy+Krzyz+Parking",
+                "status": "Otwarty"
+            }
         ]
     }
 
