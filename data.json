@@ -1,11 +1,11 @@
 {
-  "updated_at": "23:54",
+  "updated_at": "00:06",
   "season": "winter",
   "ai_verdict": "Na Skrzycznem -2°C (porywy do 27 km/h), w centrum 3°C.",
   "weather_center": {
     "temp": 3,
     "feels": 0,
-    "wind": 9,
+    "wind": 10,
     "gusts": 22,
     "desc": "mżawka"
   },
@@ -19,30 +19,38 @@
   "resorts": [
     {
       "name": "Szczyrk Mountain Resort",
-      "note": "Sprawdź oficjalny komunikat",
-      "status": "info"
+      "note": "Sprawdź trasy",
+      "status": "open",
+      "url": "https://www.szczyrkowski.pl/osrodek/warunki-narciarskie"
     },
     {
       "name": "COS Skrzyczne",
-      "note": "Sprawdź oficjalny komunikat",
-      "status": "info"
+      "note": "Sprawdź wyciągi",
+      "status": "open",
+      "url": "https://skrzyczne.cos.pl/warunki-narciarskie"
     },
     {
       "name": "Beskid Sport Arena",
-      "note": "Sprawdź oficjalny komunikat",
-      "status": "info"
+      "note": "Sprawdź stok",
+      "status": "open",
+      "url": "https://beskidsportarena.pl/warunki-narciarskie/"
     }
   ],
   "traffic": [
     {
-      "route": "Z Bielska-Białej",
-      "time": "Sprawdź mapy",
-      "state": "norm"
+      "route": "Z Bielska-Białej (przez Buczkowice)",
+      "time": "Sprawdź korek",
+      "url": "https://www.google.com/maps/dir/Bielsko-Bia%C5%82a/Szczyrk/"
     },
     {
-      "route": "Z Żywca (Salmopol)",
-      "time": "Sprawdź mapy",
-      "state": "norm"
+      "route": "Z Wisły (przez Salmopol / Biały Krzyż)",
+      "time": "Sprawdź drogę",
+      "url": "https://www.google.com/maps/dir/Wis%C5%82a/Szczyrk/"
+    },
+    {
+      "route": "Z Żywca (przez Łodygowice)",
+      "time": "Sprawdź korek",
+      "url": "https://www.google.com/maps/dir/%C5%BBywiec/Szczyrk/"
     }
   ],
   "parkings": [
@@ -54,6 +62,11 @@
     {
       "name": "Parking Solisko",
       "url": "https://maps.google.com/?q=Szczyrk+Solisko+Parking",
+      "status": "Otwarty"
+    },
+    {
+      "name": "Parking Salmopol / Biały Krzyż",
+      "url": "https://maps.google.com/?q=Przelecz+Salmopolska+Bialy+Krzyz+Parking",
       "status": "Otwarty"
     }
   ]
