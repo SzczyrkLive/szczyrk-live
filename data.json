@@ -1,0 +1,60 @@
+{
+  "updated_at": "23:53",
+  "season": "winter",
+  "ai_verdict": "Na Skrzycznem -2°C (porywy do 27 km/h), w centrum 3°C.",
+  "weather_center": {
+    "temp": 3,
+    "feels": 0,
+    "wind": 9,
+    "gusts": 22,
+    "desc": "mżawka"
+  },
+  "weather_summit": {
+    "temp": -2,
+    "feels": -6,
+    "wind": 11,
+    "gusts": 27,
+    "desc": "zmiennie"
+  },
+  "resorts": [
+    {
+      "name": "Szczyrk Mountain Resort",
+      "note": "Sprawdź oficjalny komunikat",
+      "status": "info"
+    },
+    {
+      "name": "COS Skrzyczne",
+      "note": "Sprawdź oficjalny komunikat",
+      "status": "info"
+    },
+    {
+      "name": "Beskid Sport Arena",
+      "note": "Sprawdź oficjalny komunikat",
+      "status": "info"
+    }
+  ],
+  "traffic": [
+    {
+      "route": "Z Bielska-Białej",
+      "time": "Sprawdź mapy",
+      "state": "norm"
+    },
+    {
+      "route": "Z Żywca (Salmopol)",
+      "time": "Sprawdź mapy",
+      "state": "norm"
+    }
+  ],
+  "parkings": [
+    {
+      "name": "Parking pod Gondolą",
+      "url": "https://maps.google.com/?q=Szczyrk+Gondola+Parking",
+      "status": "Otwarty"
+    },
+    {
+      "name": "Parking Solisko",
+      "url": "https://maps.google.com/?q=Szczyrk+Solisko+Parking",
+      "status": "Otwarty"
+    }
+  ]
+}
