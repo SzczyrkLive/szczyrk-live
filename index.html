@@ -66,12 +66,32 @@
     </section>
 
     <!-- Parkingi -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-6">
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
       <h2 class="text-sm font-semibold text-white mb-3">Szybka nawigacja na parking</h2>
       <div id="parkings-list" class="grid grid-cols-1 gap-2"></div>
     </section>
-        <!-- Ratownictwo w górach (GOPR) -->
-    <section class="bg-red-950/30 border border-red-900/50 rounded-2xl p-3.5 mb-6 flex items-center justify-between">
+
+    <!-- Kamery na żywo (linki do oficjalnych źródeł) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+      <h2 class="text-sm font-semibold text-white mb-3">Kamery online (oficjalne)</h2>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <a href="https://www.szczyrkowski.pl/osrodek/kamery-online" target="_blank" rel="noopener noreferrer"
+           class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-2 py-2.5 text-xs font-medium text-sky-300 transition">
+          SMR
+        </a>
+        <a href="https://skrzyczne.cos.pl/kamery" target="_blank" rel="noopener noreferrer"
+           class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-2 py-2.5 text-xs font-medium text-sky-300 transition">
+          COS
+        </a>
+        <a href="https://beskidsportarena.pl/kamery/" target="_blank" rel="noopener noreferrer"
+           class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-2 py-2.5 text-xs font-medium text-sky-300 transition">
+          BSA
+        </a>
+      </div>
+    </section>
+
+    <!-- Ratownictwo w górach (GOPR) -->
+    <section class="bg-red-950/30 border border-red-900/50 rounded-2xl p-3.5 mb-4 flex items-center justify-between">
       <div>
         <p class="text-xs font-semibold text-red-300">Wypadek w górach? GOPR</p>
         <p class="text-[11px] text-slate-400">601 100 300 lub aplikacja Ratunek</p>
@@ -82,13 +102,19 @@
       </a>
     </section>
 
-
     <!-- Miejsce na przyszłych partnerów -->
-    <section class="bg-slate-900/60 border border-dashed border-slate-700 rounded-2xl p-4 mb-6 text-center">
+    <section class="bg-slate-900/60 border border-dashed border-slate-700 rounded-2xl p-4 mb-5 text-center">
       <p class="text-xs text-slate-400">Masz domek, wypożyczalnię lub szkółkę w Szczyrku?</p>
-      <p class="text-xs text-sky-400 mt-1 font-medium">Miejsce dla lokalnych partnerów (start wkrótce)</p>
+      <a href="mailto:kontakt@szczyrklive.pl?subject=Wspolpraca%20Szczyrk%20Live"
+         class="inline-block text-xs text-sky-400 hover:text-sky-300 mt-1.5 font-medium transition">
+        Dodaj swoje miejsce na stronie →
+      </a>
     </section>
-    
+
+    <!-- Wskazówka PWA -->
+    <p class="text-center text-[11px] text-slate-400 mb-5">
+      💡 Tip: Dodaj tę stronę do ekranu głównego, aby mieć warunki pod ręką w 1 kliknięciu.
+    </p>
 
     <!-- Stopka prawna -->
     <footer class="text-center text-[11px] text-slate-500 leading-relaxed space-y-1">
@@ -104,7 +130,7 @@
         if (!res.ok) throw new Error('Błąd ładowania data.json');
         const data = await res.json();
 
-        document.getElementById('updated-at').textContent = data.updated_at || '--:--';
+        document.getElementById('updated-at').textContent = data.updated_at ? `Dziś, ${data.updated_at}` : '--:--';
         document.getElementById('season-label').textContent =
           data.season === 'summer' ? 'Tryb Lato • Szlaki i rowery' : 'Tryb Zima • Warunki na żywo';
         document.getElementById('ai-verdict').textContent = data.ai_verdict || 'Brak komunikatu.';
@@ -127,8 +153,11 @@
         resortsEl.innerHTML = (data.resorts || []).map(r => `
           <a href="${r.url}" target="_blank" rel="noopener noreferrer"
              class="flex items-center justify-between border-b border-slate-800/80 pb-2.5 last:border-0 last:pb-0 hover:opacity-80 transition">
-            <span class="text-slate-200 font-medium">${r.name}</span>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-sky-900/50 border border-sky-700/40 text-sky-300 font-medium">
+            <span class="flex items-center gap-2 text-slate-200 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              ${r.name}
+            </span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-sky-900/50 border border-sky-700/40 text-sky-300 font-medium whitespace-nowrap">
               ${r.note} →
             </span>
           </a>
@@ -155,10 +184,4 @@
         document.getElementById('ai-verdict').textContent =
           'Nie udało się wczytać danych na żywo. Odśwież stronę za chwilę.';
         console.error(err);
-      }
-    }
-
-    loadData();
-  </script>
-</body>
-</html>
+      
