@@ -24,7 +24,7 @@
       </div>
     </header>
 
-    <!-- Alert wiatrowy (widoczny tylko przy silnym wietrze) -->
+    <!-- Alert wiatrowy -->
     <div id="wind-alert-box" class="hidden bg-amber-950/50 border border-amber-600/60 rounded-2xl p-3.5 mb-4">
       <p class="text-xs font-semibold text-amber-300 mb-0.5">⚠️ Alert wiatrowy</p>
       <p id="wind-alert-text" class="text-xs text-amber-100 leading-relaxed"></p>
@@ -65,9 +65,9 @@
       </div>
     </section>
 
-    <!-- Ośrodki / Wyciągi i kamery -->
+    <!-- Ośrodki / Statusy tras -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
-      <h2 class="text-sm font-semibold text-white mb-3">Ośrodki, trasy i kamery</h2>
+      <h2 class="text-sm font-semibold text-white mb-3">Ośrodki narciarskie</h2>
       <div id="resorts-list" class="space-y-2.5 text-sm"></div>
     </section>
 
@@ -81,6 +81,25 @@
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
       <h2 class="text-sm font-semibold text-white mb-3">Szybka nawigacja na parking</h2>
       <div id="parkings-list" class="grid grid-cols-1 gap-2"></div>
+    </section>
+
+    <!-- Kamery na żywo (przywrócona osobna sekcja) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+      <h2 class="text-sm font-semibold text-white mb-3">Kamery online (oficjalne)</h2>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <a href="https://www.szczyrkowski.pl/osrodek/kamery-online" target="_blank" rel="noopener noreferrer"
+           class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-2 py-2.5 text-xs font-medium text-sky-300 transition">
+          SMR
+        </a>
+        <a href="https://skrzyczne.cos.pl/kamery" target="_blank" rel="noopener noreferrer"
+           class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-2 py-2.5 text-xs font-medium text-sky-300 transition">
+          COS
+        </a>
+        <a href="https://beskidsportarena.pl/kamery/" target="_blank" rel="noopener noreferrer"
+           class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-2 py-2.5 text-xs font-medium text-sky-300 transition">
+          BSA
+        </a>
+      </div>
     </section>
 
     <!-- Ratownictwo w górach (GOPR) -->
@@ -154,19 +173,29 @@
             data.weather_summit.snow_24h !== undefined ? `${data.weather_summit.snow_24h} cm` : '-- cm';
         }
 
+        const statusColors = {
+          open: 'bg-emerald-400',
+          partial: 'bg-amber-400',
+          closed: 'bg-rose-500',
+          unknown: 'bg-slate-500'
+        };
+
         const resortsEl = document.getElementById('resorts-list');
-        resortsEl.innerHTML = (data.resorts || []).map(r => `
-          <a href="${r.url}" target="_blank" rel="noopener noreferrer"
-             class="flex items-center justify-between border-b border-slate-800/80 pb-2.5 last:border-0 last:pb-0 hover:opacity-80 transition">
-            <span class="flex items-center gap-2 text-slate-200 font-medium">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              ${r.name}
-            </span>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-sky-900/50 border border-sky-700/40 text-sky-300 font-medium whitespace-nowrap">
-              ${r.note} →
-            </span>
-          </a>
-        `).join('');
+        resortsEl.innerHTML = (data.resorts || []).map(r => {
+          const dotColor = statusColors[r.status] || statusColors.unknown;
+          return `
+            <a href="${r.url}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between border-b border-slate-800/80 pb-2.5 last:border-0 last:pb-0 hover:opacity-80 transition">
+              <span class="flex items-center gap-2 text-slate-200 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+                ${r.name}
+              </span>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-medium whitespace-nowrap">
+                ${r.note} →
+              </span>
+            </a>
+          `;
+        }).join('');
 
         const trafficEl = document.getElementById('traffic-list');
         trafficEl.innerHTML = (data.traffic || []).map(t => `
