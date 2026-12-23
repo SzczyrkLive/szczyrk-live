@@ -1,8 +1,8 @@
 {
-  "updated_at": "12:08",
+  "updated_at": "12:25",
   "season": "winter",
   "wind_alert": null,
-  "ai_verdict": "Na Skrzycznem -3°C (porywy do 35 km/h), w centrum 2°C.",
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 34 km/h), w centrum 2°C.",
   "weather_center": {
     "temp": 2,
     "feels": -1,
@@ -16,7 +16,7 @@
     "temp": -3,
     "feels": -7,
     "wind": 11,
-    "gusts": 35,
+    "gusts": 34,
     "desc": "lekki śnieg",
     "temp_min": -4,
     "snow_24h": 1.7
@@ -24,20 +24,20 @@
   "resorts": [
     {
       "name": "Szczyrk Mountain Resort",
-      "status": "unknown",
-      "note": "Sprawdź trasy",
+      "status": "partial",
+      "note": "Czynne 3/6 kolei",
       "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje"
     },
     {
       "name": "COS Skrzyczne",
-      "status": "unknown",
-      "note": "Sprawdź trasy",
+      "status": "partial",
+      "note": "Czynne 2/3 kolei",
       "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki"
     },
     {
       "name": "Beskid Sport Arena",
-      "status": "closed",
-      "note": "Zamknięte",
+      "status": "unknown",
+      "note": "Sprawdź trasy",
       "url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie"
     }
   ],
