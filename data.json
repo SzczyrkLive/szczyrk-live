@@ -1,39 +1,44 @@
 {
-  "updated_at": "10:41",
+  "updated_at": "11:19",
   "season": "winter",
-  "ai_verdict": "Na Skrzycznem -3°C (porywy do 38 km/h), w centrum 2°C.",
+  "wind_alert": null,
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 37 km/h), w centrum 2°C.",
   "weather_center": {
     "temp": 2,
     "feels": -1,
-    "wind": 9,
-    "gusts": 25,
-    "desc": "mżawka"
+    "wind": 10,
+    "gusts": 24,
+    "desc": "mżawka",
+    "temp_min": 1,
+    "snow_24h": 1.7
   },
   "weather_summit": {
     "temp": -3,
-    "feels": -8,
-    "wind": 14,
-    "gusts": 38,
-    "desc": "lekki śnieg"
+    "feels": -7,
+    "wind": 13,
+    "gusts": 37,
+    "desc": "lekki śnieg",
+    "temp_min": -4,
+    "snow_24h": 1.7
   },
   "resorts": [
     {
       "name": "Szczyrk Mountain Resort",
-      "note": "Sprawdź trasy",
+      "note": "Trasy i kamery",
       "status": "open",
-      "url": "https://www.szczyrkowski.pl/osrodek/warunki-narciarskie"
+      "url": "https://www.szczyrkowski.pl/"
     },
     {
       "name": "COS Skrzyczne",
-      "note": "Sprawdź wyciągi",
+      "note": "Wyciągi i kamery",
       "status": "open",
-      "url": "https://skrzyczne.cos.pl/warunki-narciarskie"
+      "url": "https://skrzyczne.cos.pl/"
     },
     {
       "name": "Beskid Sport Arena",
-      "note": "Sprawdź stok",
+      "note": "Stok i kamery",
       "status": "open",
-      "url": "https://beskidsportarena.pl/warunki-narciarskie/"
+      "url": "https://beskidsportarena.pl/"
     }
   ],
   "traffic": [
