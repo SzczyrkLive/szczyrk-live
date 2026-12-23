@@ -1,0 +1,10 @@
+{
+  "name": "Szczyrk Live — Warunki na żywo",
+  "short_name": "SzczyrkLive",
+  "description": "Pogoda góra/dół, wiatr na Skrzycznem, dojazd, parkingi i alerty w Szczyrku.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "lang": "pl"
+}
