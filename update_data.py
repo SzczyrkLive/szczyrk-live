@@ -4,7 +4,6 @@ import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 import urllib.request
-import urllib.error
 
 # 1. Współrzędne i stałe
 LOCATIONS = {
@@ -12,23 +11,22 @@ LOCATIONS = {
     "summit": {"lat": 49.6844, "lon": 19.0303, "name": "Skrzyczne (1257 m)"},
 }
 
-RESORTS_CONFIG = [
-    {
-        "name": "Szczyrk Mountain Resort",
-        "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje",
-        "check_url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje",
-    },
-    {
-        "name": "COS Skrzyczne",
-        "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki",
-        "check_url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki",
-    },
-    {
-        "name": "Beskid Sport Arena",
-        "url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie",
-        "check_url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie",
-    },
-]
+API_SMR_LIFTS = "https://laravel.szczyrkowski.pl/api/szczyrkowski/lanovky?lang=pl&"
+API_SMR_SLOPES = "https://laravel.szczyrkowski.pl/api/szczyrkowski/snehove-zjazdovky?lang=pl&"
+URL_BSA = "https://beskidsportarena.pl/szczyrk-trasy-narciarskie"
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+    ),
+    "Accept-Language": "pl-PL,pl;q=0.9",
+}
+
+def fetch_url(url, timeout=12):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="ignore")
 
 def fetch_weather(lat, lon):
     url = (
@@ -51,78 +49,80 @@ def weather_code_to_pl(code):
     }
     return mapping.get(code, "zmiennie")
 
-def check_resort_status(resort):
-    """Sprawdza status ośrodka według struktury konkretnych stron."""
-    headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
-        ),
-        "Accept-Language": "pl-PL,pl;q=0.9",
-    }
-    req = urllib.request.Request(resort["check_url"], headers=headers)
+def status_from_counts(opened, total, label="wyciągów"):
+    if total == 0:
+        return "unknown", "Sprawdź trasy"
+    if opened == 0:
+        return "closed", "Zamknięte"
+    if opened < total:
+        return "partial", f"Czynne {opened}/{total} {label}"
+    return "open", f"Otwarte {opened}/{total} {label}"
+
+def parse_smr_and_cos():
+    """Pobiera oficjalną tabelę wyciągów SMR (która zawiera też wyciągi COS B3/B4/B6)."""
+    smr_res = {"name": "Szczyrk Mountain Resort", "status": "unknown", "note": "Sprawdź trasy", "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje"}
+    cos_res = {"name": "COS Skrzyczne", "status": "unknown", "note": "Sprawdź trasy", "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki"}
+
     try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            html = resp.read().decode("utf-8", errors="ignore").lower()
+        html = fetch_url(API_SMR_LIFTS)
+        rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S | re.I)
+
+        smr_open = smr_total = 0
+        cos_open = cos_total = 0
+
+        for row in rows:
+            row_low = row.lower()
+            is_open = bool(re.search(r'alt=["\']czynne["\']', row_low))
+            is_closed = bool(re.search(r'alt=["\']nieczynne["\']', row_low))
+            if not (is_open or is_closed):
+                continue
+
+            if "cos" in row_low:
+                cos_total += 1
+                if is_open:
+                    cos_open += 1
+            else:
+                smr_total += 1
+                if is_open:
+                    smr_open += 1
+
+        print(f"[API] SMR wyciągi: {smr_open}/{smr_total}, COS wyciągi: {cos_open}/{cos_total}")
+
+        smr_st, smr_note = status_from_counts(smr_open, smr_total, "kolei")
+        cos_st, cos_note = status_from_counts(cos_open, cos_total, "kolei")
+
+        smr_res.update({"status": smr_st, "note": smr_note})
+        cos_res.update({"status": cos_st, "note": cos_note})
     except Exception as e:
-        print(f"[SCRAPE] {resort['name']}: brak dostępu ({e})")
-        return {"name": resort["name"], "status": "unknown", "note": "Sprawdź trasy", "url": resort["url"]}
+        print(f"[API] Błąd pobierania SMR/COS: {e}")
 
-    text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
-    text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
-    text = re.sub(r"<[^>]+>", " ", text)
-    text = re.sub(r"\s+", " ", text)
+    return smr_res, cos_res
 
-    name = resort["name"]
+def parse_bsa():
+    """Sprawdza tabelę tras na stronie Beskid Sport Arena."""
+    bsa_res = {"name": "Beskid Sport Arena", "status": "unknown", "note": "Sprawdź trasy", "url": URL_BSA}
+    try:
+        html = fetch_url(URL_BSA).lower()
+        text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
+        text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
+        text = re.sub(r"<[^>]+>", " ", text)
+        text = re.sub(r"\s+", " ", text)
 
-    # 1. Beskid Sport Arena: tabela tras ("otwarta" / "zamknięta")
-    if "beskid sport arena" in name.lower():
         closed_trails = len(re.findall(r"\bzamknięta\b", text))
         open_trails = len(re.findall(r"\botwarta\b", text))
-        # W nagłówku tabeli jest napis "Trasa otwarta/O Trasa zamknięta/Z",
-        # więc jeśli wykryje po 1 wystąpieniu nagłówkowym, odejmujemy je
         if "trasa otwarta/o" in text and open_trails > 0:
             open_trails -= 1
         if "trasa zamknięta/z" in text and closed_trails > 0:
             closed_trails -= 1
-        print(f"[SCRAPE] BSA: open={open_trails}, closed={closed_trails}")
+
         total = open_trails + closed_trails
-        if total > 0:
-            if open_trails == 0:
-                return {"name": name, "status": "closed", "note": "Zamknięte", "url": resort["url"]}
-            if closed_trails > 0:
-                return {"name": name, "status": "partial", "note": f"Czynne {open_trails}/{total}", "url": resort["url"]}
-            return {"name": name, "status": "open", "note": f"Otwarte {open_trails}/{total}", "url": resort["url"]}
+        print(f"[SCRAPE] BSA trasy: {open_trails}/{total}")
+        st, note = status_from_counts(open_trails, total, "tras")
+        bsa_res.update({"status": st, "note": note})
+    except Exception as e:
+        print(f"[SCRAPE] Błąd pobierania BSA: {e}")
 
-    # 2. COS Skrzyczne: widget wyciągów ("otwarty do HH:MM" / "zamknięty")
-    if "cos skrzyczne" in name.lower():
-        open_lifts = len(re.findall(r"otwarty\s+do\s+\d{1,2}:\d{2}", text))
-        closed_lifts = len(re.findall(r"\bzamknięty\b", text))
-        print(f"[SCRAPE] COS: open={open_lifts}, closed={closed_lifts}")
-        total = open_lifts + closed_lifts
-        if total > 0:
-            if open_lifts == 0:
-                return {"name": name, "status": "closed", "note": "Zamknięte", "url": resort["url"]}
-            if closed_lifts > 0:
-                return {"name": name, "status": "partial", "note": f"Czynne {open_lifts}/{total}", "url": resort["url"]}
-            return {"name": name, "status": "open", "note": f"Otwarte {open_lifts}/{total}", "url": resort["url"]}
-
-    # 3. SMR: wykrywanie po klasach/tekstach statusu ikon (otwarty/zamknięty/check/close)
-    if "mountain resort" in name.lower():
-        open_icons = len(re.findall(r'(?:status-open|icon-open|alt=["\']otwart|title=["\']otwart)', html))
-        closed_icons = len(re.findall(r'(?:status-closed|icon-closed|alt=["\']zamknięt|title=["\']zamknięt)', html))
-        print(f"[SCRAPE] SMR: open_icons={open_icons}, closed_icons={closed_icons}")
-        total = open_icons + closed_icons
-        if total > 0:
-            if open_icons == 0:
-                return {"name": name, "status": "closed", "note": "Zamknięte", "url": resort["url"]}
-            if closed_icons > 0:
-                return {"name": name, "status": "partial", "note": f"Czynne {open_icons}/{total}", "url": resort["url"]}
-            return {"name": name, "status": "open", "note": f"Otwarte {open_icons}/{total}", "url": resort["url"]}
-
-    print(f"[SCRAPE] {name}: brak dopasowania (długość tekstu: {len(text)})")
-    return {"name": name, "status": "unknown", "note": "Sprawdź trasy", "url": resort["url"]}
-
+    return bsa_res
 
 def generate_ai_verdict(center, summit, now_pl):
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -196,7 +196,8 @@ def main():
             "możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków."
         )
 
-    resorts = [check_resort_status(r) for r in RESORTS_CONFIG]
+    smr_res, cos_res = parse_smr_and_cos()
+    bsa_res = parse_bsa()
     ai_verdict = generate_ai_verdict(center, summit, now_pl)
 
     output = {
@@ -206,7 +207,7 @@ def main():
         "ai_verdict": ai_verdict,
         "weather_center": center,
         "weather_summit": summit,
-        "resorts": resorts,
+        "resorts": [smr_res, cos_res, bsa_res],
         "traffic": [
             {
                 "route": "Z Bielska-Białej (przez Buczkowice)",
