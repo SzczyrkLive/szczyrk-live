@@ -1,5 +1,5 @@
 {
-  "updated_at": "16:15",
+  "updated_at": "16:38",
   "season": "winter",
   "wind_alert": null,
   "ai_verdict": "Na Skrzycznem -3°C (porywy do 22 km/h), w centrum 1°C.",
@@ -7,14 +7,14 @@
     "temp": 1,
     "feels": -1,
     "wind": 4,
-    "gusts": 12,
+    "gusts": 10,
     "desc": "częściowe zachmurzenie",
     "temp_min": 0,
     "snow_24h": 1.6
   },
   "weather_summit": {
     "temp": -3,
-    "feels": -7,
+    "feels": -6,
     "wind": 8,
     "gusts": 22,
     "desc": "mgła",
@@ -25,7 +25,7 @@
     {
       "name": "Szczyrk Mountain Resort",
       "status": "partial",
-      "note": "Czynne 3/6 kolei",
+      "note": "Czynne 4/6 kolei",
       "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje"
     },
     {
