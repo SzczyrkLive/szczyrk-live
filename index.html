@@ -173,24 +173,36 @@
             data.weather_summit.snow_24h !== undefined ? `${data.weather_summit.snow_24h} cm` : '-- cm';
         }
 
-        const statusColors = {
-          open: 'bg-emerald-400',
-          partial: 'bg-amber-400',
-          closed: 'bg-rose-500',
-          unknown: 'bg-slate-500'
+       const statusStyles = {
+          open: {
+            dot: 'bg-emerald-400',
+            badge: 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300'
+          },
+          partial: {
+            dot: 'bg-amber-400',
+            badge: 'bg-amber-950/60 border-amber-700/60 text-amber-300'
+          },
+          closed: {
+            dot: 'bg-rose-500',
+            badge: 'bg-rose-950/60 border-rose-700/60 text-rose-300'
+          },
+          unknown: {
+            dot: 'bg-slate-500',
+            badge: 'bg-slate-800 border-slate-700 text-slate-200'
+          }
         };
 
         const resortsEl = document.getElementById('resorts-list');
         resortsEl.innerHTML = (data.resorts || []).map(r => {
-          const dotColor = statusColors[r.status] || statusColors.unknown;
+          const style = statusStyles[r.status] || statusStyles.unknown;
           return `
             <a href="${r.url}" target="_blank" rel="noopener noreferrer"
                class="flex items-center justify-between border-b border-slate-800/80 pb-2.5 last:border-0 last:pb-0 hover:opacity-80 transition">
               <span class="flex items-center gap-2 text-slate-200 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+                <span class="w-2.5 h-2.5 rounded-full ${style.dot}"></span>
                 ${r.name}
               </span>
-              <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-medium whitespace-nowrap">
+              <span class="text-xs px-2.5 py-1 rounded-full border font-medium whitespace-nowrap ${style.badge}">
                 ${r.note} →
               </span>
             </a>
