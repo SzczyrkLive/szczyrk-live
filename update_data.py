@@ -5,14 +5,14 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 import urllib.request
 
-# 1. Współrzędne i stałe
+# 1. Współrzędne i endpointy
 LOCATIONS = {
     "center": {"lat": 49.7186, "lon": 19.0315, "name": "Centrum (470 m)"},
     "summit": {"lat": 49.6844, "lon": 19.0303, "name": "Skrzyczne (1257 m)"},
 }
 
 API_SMR_LIFTS = "https://laravel.szczyrkowski.pl/api/szczyrkowski/lanovky?lang=pl&"
-API_SMR_SLOPES = "https://laravel.szczyrkowski.pl/api/szczyrkowski/snehove-zjazdovky?lang=pl&"
+API_COS_BERG = "https://api.skiportal.bergregions.pl/api/external/v1/widgets/698c54452b67471c2b70c9f2"
 URL_BSA = "https://beskidsportarena.pl/szczyrk-trasy-narciarskie"
 
 HEADERS = {
@@ -23,10 +23,12 @@ HEADERS = {
     "Accept-Language": "pl-PL,pl;q=0.9",
 }
 
+
 def fetch_url(url, timeout=12):
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="ignore")
+
 
 def fetch_weather(lat, lon):
     url = (
@@ -40,6 +42,7 @@ def fetch_weather(lat, lon):
     with urllib.request.urlopen(url, timeout=15) as response:
         return json.loads(response.read().decode("utf-8"))
 
+
 def weather_code_to_pl(code):
     mapping = {
         0: "bezchmurnie", 1: "pogodnie", 2: "częściowe zachmurzenie", 3: "pochmurno",
@@ -48,6 +51,7 @@ def weather_code_to_pl(code):
         80: "przelotny deszcz", 85: "przelotny śnieg", 95: "burza"
     }
     return mapping.get(code, "zmiennie")
+
 
 def status_from_counts(opened, total, label="wyciągów"):
     if total == 0:
@@ -58,52 +62,97 @@ def status_from_counts(opened, total, label="wyciągów"):
         return "partial", f"Czynne {opened}/{total} {label}"
     return "open", f"Otwarte {opened}/{total} {label}"
 
-def parse_smr_and_cos():
-    """Pobiera oficjalną tabelę wyciągów SMR (która zawiera też wyciągi COS B3/B4/B6)."""
-    smr_res = {"name": "Szczyrk Mountain Resort", "status": "unknown", "note": "Sprawdź trasy", "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje"}
-    cos_res = {"name": "COS Skrzyczne", "status": "unknown", "note": "Sprawdź trasy", "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki"}
 
+def parse_smr():
+    """Pobiera oficjalną tabelę wyciągów SMR (bez wyciągów COS)."""
+    smr_res = {
+        "name": "Szczyrk Mountain Resort",
+        "status": "unknown",
+        "note": "Sprawdź trasy",
+        "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje",
+    }
     try:
         html = fetch_url(API_SMR_LIFTS)
         rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S | re.I)
 
         smr_open = smr_total = 0
-        cos_open = cos_total = 0
-
         for row in rows:
             row_low = row.lower()
             is_open = bool(re.search(r'alt=["\']czynne["\']', row_low))
             is_closed = bool(re.search(r'alt=["\']nieczynne["\']', row_low))
             if not (is_open or is_closed):
                 continue
-
             if "cos" in row_low:
-                cos_total += 1
-                if is_open:
-                    cos_open += 1
-            else:
-                smr_total += 1
-                if is_open:
-                    smr_open += 1
+                continue
+            smr_total += 1
+            if is_open:
+                smr_open += 1
 
-        print(f"[API] SMR wyciągi: {smr_open}/{smr_total}, COS wyciągi: {cos_open}/{cos_total}")
-
-        smr_st, smr_note = status_from_counts(smr_open, smr_total, "kolei")
-        cos_st, cos_note = status_from_counts(cos_open, cos_total, "kolei")
-
-        smr_res.update({"status": smr_st, "note": smr_note})
-        cos_res.update({"status": cos_st, "note": cos_note})
+        print(f"[API] SMR koleje: {smr_open}/{smr_total}")
+        st, note = status_from_counts(smr_open, smr_total, "kolei")
+        smr_res.update({"status": st, "note": note})
     except Exception as e:
-        print(f"[API] Błąd pobierania SMR/COS: {e}")
+        print(f"[API] Błąd pobierania SMR: {e}")
 
-    return smr_res, cos_res
+    return smr_res
+
+
+def parse_cos_berg():
+    """Pobiera dokładny status COS Skrzyczne bezpośrednio z API BERG."""
+    cos_res = {
+        "name": "COS Skrzyczne",
+        "status": "unknown",
+        "note": "Sprawdź trasy",
+        "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki",
+    }
+    try:
+        raw = fetch_url(API_COS_BERG)
+        data = json.loads(raw)
+
+        # Najpierw liczymy trasy COS (numery 21–27) z tablicy "runs"
+        runs = data.get("runs") or []
+        cos_runs = [
+            r for r in runs
+            if re.match(r"^\s*(21|22|23|25|26|27)\b", str(r.get("name", "")))
+        ]
+        if cos_runs:
+            opened = sum(1 for r in cos_runs if str(r.get("state", "")).upper() == "OPEN")
+            total = len(cos_runs)
+            print(f"[BERG API] COS trasy (21-27): {opened}/{total}")
+            st, note = status_from_counts(opened, total, "tras")
+            cos_res.update({"status": st, "note": note})
+            return cos_res
+
+        # Fallback: tablica wyciągów
+        lifts = data.get("lifts") or data.get("skiLifts") or []
+        if lifts:
+            opened = sum(
+                1 for l in lifts
+                if str(l.get("status", "")).upper() in ("OPEN", "ACTIVE", "WORKING")
+            )
+            total = len(lifts)
+            print(f"[BERG API] COS wyciągi: {opened}/{total}")
+            st, note = status_from_counts(opened, total, "wyciągów")
+            cos_res.update({"status": st, "note": note})
+            return cos_res
+
+        print("[BERG API] Brak dopasowanych tras/wyciągów w JSON.")
+    except Exception as e:
+        print(f"[BERG API] Błąd pobierania COS: {e}")
+
+    return cos_res
+
 
 def parse_bsa():
     """Sprawdza tabelę tras na stronie Beskid Sport Arena."""
-    bsa_res = {"name": "Beskid Sport Arena", "status": "unknown", "note": "Sprawdź trasy", "url": URL_BSA}
+    bsa_res = {
+        "name": "Beskid Sport Arena",
+        "status": "unknown",
+        "note": "Sprawdź trasy",
+        "url": URL_BSA,
+    }
     try:
         html = fetch_url(URL_BSA).lower()
-        # Liczymy tylko komórki <td> tabeli, żeby pominąć nagłówek <th>
         cells = re.findall(r"<td[^>]*>(.*?)</td>", html, flags=re.S)
         open_trails = 0
         closed_trails = 0
@@ -114,7 +163,6 @@ def parse_bsa():
             elif clean == "zamknięta":
                 closed_trails += 1
 
-        # Fallback: jeśli nie znalazło po <td>, szukamy w czystym tekście
         if open_trails == 0 and closed_trails == 0:
             text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
             text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
@@ -173,6 +221,7 @@ Zasady:
         print(f"Błąd Gemini API: {e}")
         return f"Na Skrzycznem {summit['temp']}°C (porywy do {summit['gusts']} km/h), w centrum {center['temp']}°C."
 
+
 def main():
     now_pl = datetime.now(timezone.utc).astimezone(ZoneInfo("Europe/Warsaw"))
     c_data = fetch_weather(LOCATIONS["center"]["lat"], LOCATIONS["center"]["lon"])
@@ -209,7 +258,8 @@ def main():
             "możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków."
         )
 
-    smr_res, cos_res = parse_smr_and_cos()
+    smr_res = parse_smr()
+    cos_res = parse_cos_berg()
     bsa_res = parse_bsa()
     ai_verdict = generate_ai_verdict(center, summit, now_pl)
 
@@ -260,6 +310,7 @@ def main():
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
     print(f"Zapisano data.json o {output['updated_at']}")
+
 
 if __name__ == "__main__":
     main()
