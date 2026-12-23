@@ -1,157 +1,198 @@
-import json
-import os
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
-import urllib.request
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020617">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <title>Szczyrk Live — Warunki, pogoda i parkingi na żywo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <div class="max-w-md mx-auto px-4 py-6 pb-12">
+    <!-- Nagłówek -->
+    <header class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">Szczyrk<span class="text-sky-400">Live</span></h1>
+        <p class="text-xs text-slate-400" id="season-label">Tryb Zima • Warunki na żywo</p>
+      </div>
+      <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs font-medium text-slate-300" id="updated-at">--:--</span>
+      </div>
+    </header>
 
-# 1. Współrzędne i stałe
-LOCATIONS = {
-    "center": {"lat": 49.7186, "lon": 19.0315, "name": "Centrum (470 m)"},
-    "summit": {"lat": 49.6844, "lon": 19.0303, "name": "Skrzyczne (1257 m)"},
-}
+    <!-- Alert wiatrowy (widoczny tylko przy silnym wietrze) -->
+    <div id="wind-alert-box" class="hidden bg-amber-950/50 border border-amber-600/60 rounded-2xl p-3.5 mb-4">
+      <p class="text-xs font-semibold text-amber-300 mb-0.5">⚠️ Alert wiatrowy</p>
+      <p id="wind-alert-text" class="text-xs text-amber-100 leading-relaxed"></p>
+    </div>
 
-def fetch_weather(lat, lon):
-    url = (
-        f"https://api.open-meteo.com/v1/forecast?"
-        f"latitude={lat}&longitude={lon}"
-        f"&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code"
-        f"&timezone=Europe%2FWarsaw"
-    )
-    with urllib.request.urlopen(url, timeout=15) as response:
-        data = json.loads(response.read().decode("utf-8"))
-    return data["current"]
+    <!-- Werdykt AI -->
+    <section class="bg-gradient-to-br from-sky-900/60 to-slate-900 border border-sky-700/50 rounded-2xl p-4 mb-5 shadow-lg">
+      <div class="flex items-center gap-2 mb-1.5">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">Werdykt AI</span>
+      </div>
+      <p id="ai-verdict" class="text-sm leading-relaxed text-slate-100">
+        Ładowanie aktualnych warunków dla Szczyrku i Skrzycznego...
+      </p>
+    </section>
 
-def weather_code_to_pl(code):
-    mapping = {
-        0: "bezchmurnie", 1: "pogodnie", 2: "częściowe zachmurzenie", 3: "pochmurno",
-        45: "mgła", 48: "szadź", 51: "mżawka", 61: "lekki deszcz", 63: "deszcz",
-        71: "lekki śnieg", 73: "śnieg", 75: "intensywny śnieg", 77: "ziarna śnieżne",
-        80: "przelotny deszcz", 85: "przelotny śnieg", 95: "burza"
+    <!-- Pogoda: Góra vs Dół -->
+    <section class="grid grid-cols-2 gap-3 mb-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-slate-400 mb-1">Centrum (470 m)</p>
+        <div class="text-3xl font-bold text-white" id="center-temp">--°C</div>
+        <p class="text-xs text-sky-300 mt-1" id="center-desc">--</p>
+        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+          Odczuwalna: <span id="center-feels" class="text-slate-200">--°C</span><br>
+          Wiatr: <span id="center-wind" class="text-slate-200">-- km/h</span><br>
+          Min. 24h: <span id="center-min" class="text-slate-200">--°C</span>
+        </p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-slate-400 mb-1">Skrzyczne (1257 m)</p>
+        <div class="text-3xl font-bold text-white" id="summit-temp">--°C</div>
+        <p class="text-xs text-sky-300 mt-1" id="summit-desc">--</p>
+        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+          Odczuwalna: <span id="summit-feels" class="text-slate-200">--°C</span><br>
+          Porywy: <span id="summit-gusts" class="text-amber-300 font-medium">-- km/h</span><br>
+          Śnieg 24h: <span id="summit-snow" class="text-sky-300 font-medium">-- cm</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Ośrodki / Wyciągi i kamery -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+      <h2 class="text-sm font-semibold text-white mb-3">Ośrodki, trasy i kamery</h2>
+      <div id="resorts-list" class="space-y-2.5 text-sm"></div>
+    </section>
+
+    <!-- Dojazd i korki -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+      <h2 class="text-sm font-semibold text-white mb-3">Dojazd</h2>
+      <div id="traffic-list" class="space-y-2 text-sm"></div>
+    </section>
+
+    <!-- Parkingi -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+      <h2 class="text-sm font-semibold text-white mb-3">Szybka nawigacja na parking</h2>
+      <div id="parkings-list" class="grid grid-cols-1 gap-2"></div>
+    </section>
+
+    <!-- Ratownictwo w górach (GOPR) -->
+    <section class="bg-red-950/30 border border-red-900/50 rounded-2xl p-3.5 mb-4 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold text-red-300">Wypadek w górach? GOPR</p>
+        <p class="text-[11px] text-slate-400">601 100 300 lub aplikacja Ratunek</p>
+      </div>
+      <a href="tel:985"
+         class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap">
+        Zadzwoń: 985
+      </a>
+    </section>
+
+    <!-- Miejsce na przyszłych partnerów -->
+    <section class="bg-slate-900/60 border border-dashed border-slate-700 rounded-2xl p-4 mb-5 text-center">
+      <p class="text-xs text-slate-400">Masz domek, wypożyczalnię lub szkółkę w Szczyrku?</p>
+      <a href="mailto:kontakt@szczyrklive.pl?subject=Wspolpraca%20Szczyrk%20Live"
+         class="inline-block text-xs text-sky-400 hover:text-sky-300 mt-1.5 font-medium transition">
+        Dodaj swoje miejsce na stronie →
+      </a>
+    </section>
+
+    <!-- Wskazówka PWA -->
+    <p class="text-center text-[11px] text-slate-400 mb-5">
+      💡 Tip: Kliknij „Udostępnij → Dodaj do ekranu początkowego”, aby mieć SzczyrkLive jako ikonę aplikacji.
+    </p>
+
+    <!-- Stopka prawna -->
+    <footer class="text-center text-[11px] text-slate-500 leading-relaxed space-y-1">
+      <p>Niezależny serwis informacyjny. Dane pogodowe: Open-Meteo.</p>
+      <p>Podsumowanie warunków generowane automatycznie przez AI na podstawie surowych danych — ma charakter pomocniczy. Przed wyjściem na stok sprawdź oficjalne komunikaty ośrodków.</p>
+    </footer>
+  </div>
+
+  <script>
+    async function loadData() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('Błąd ładowania data.json');
+        const data = await res.json();
+
+        document.getElementById('updated-at').textContent = data.updated_at ? `Dziś, ${data.updated_at}` : '--:--';
+        document.getElementById('season-label').textContent =
+          data.season === 'summer' ? 'Tryb Lato • Szlaki i rowery' : 'Tryb Zima • Warunki na żywo';
+        document.getElementById('ai-verdict').textContent = data.ai_verdict || 'Brak komunikatu.';
+
+        const alertBox = document.getElementById('wind-alert-box');
+        if (data.wind_alert) {
+          document.getElementById('wind-alert-text').textContent = data.wind_alert;
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+
+        if (data.weather_center) {
+          document.getElementById('center-temp').textContent = `${data.weather_center.temp}°C`;
+          document.getElementById('center-desc').textContent = data.weather_center.desc;
+          document.getElementById('center-feels').textContent = `${data.weather_center.feels}°C`;
+          document.getElementById('center-wind').textContent = `${data.weather_center.wind} km/h`;
+          document.getElementById('center-min').textContent =
+            data.weather_center.temp_min !== undefined ? `${data.weather_center.temp_min}°C` : '--°C';
+        }
+
+        if (data.weather_summit) {
+          document.getElementById('summit-temp').textContent = `${data.weather_summit.temp}°C`;
+          document.getElementById('summit-desc').textContent = data.weather_summit.desc;
+          document.getElementById('summit-feels').textContent = `${data.weather_summit.feels}°C`;
+          document.getElementById('summit-gusts').textContent = `${data.weather_summit.gusts} km/h`;
+          document.getElementById('summit-snow').textContent =
+            data.weather_summit.snow_24h !== undefined ? `${data.weather_summit.snow_24h} cm` : '-- cm';
+        }
+
+        const resortsEl = document.getElementById('resorts-list');
+        resortsEl.innerHTML = (data.resorts || []).map(r => `
+          <a href="${r.url}" target="_blank" rel="noopener noreferrer"
+             class="flex items-center justify-between border-b border-slate-800/80 pb-2.5 last:border-0 last:pb-0 hover:opacity-80 transition">
+            <span class="flex items-center gap-2 text-slate-200 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              ${r.name}
+            </span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-sky-900/50 border border-sky-700/40 text-sky-300 font-medium whitespace-nowrap">
+              ${r.note} →
+            </span>
+          </a>
+        `).join('');
+
+        const trafficEl = document.getElementById('traffic-list');
+        trafficEl.innerHTML = (data.traffic || []).map(t => `
+          <a href="${t.url}" target="_blank" rel="noopener noreferrer"
+             class="flex items-center justify-between border-b border-slate-800/60 pb-2 last:border-0 last:pb-0 hover:opacity-80 transition">
+            <span class="text-slate-300 text-xs sm:text-sm">${t.route}</span>
+            <span class="text-xs font-medium text-amber-300 whitespace-nowrap ml-2">${t.time} →</span>
+          </a>
+        `).join('');
+
+        const parkingsEl = document.getElementById('parkings-list');
+        parkingsEl.innerHTML = (data.parkings || []).map(p => `
+          <a href="${p.url}" target="_blank" rel="noopener noreferrer"
+             class="flex items-center justify-between bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-3.5 py-2.5 transition">
+            <span class="text-sm font-medium text-white">${p.name}</span>
+            <span class="text-xs text-emerald-400 font-medium">Prowadź →</span>
+          </a>
+        `).join('');
+      } catch (err) {
+        document.getElementById('ai-verdict').textContent =
+          'Nie udało się wczytać danych na żywo. Odśwież stronę za chwilę.';
+        console.error(err);
+      }
     }
-    return mapping.get(code, "zmiennie")
 
-def generate_ai_verdict(center, summit, now_pl):
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        return "Brak klucza API — sprawdź parametry pogody i komunikaty ośrodków poniżej."
-
-    prompt = f"""
-Jesteś lokalnym przewodnikiem i koordynatorem narciarskim w Szczyrku.
-Aktualny czas: {now_pl.strftime('%A, %H:%M')}.
-Dane pogodowe:
-- Centrum (470 m): temp {center['temp']}°C (odczuwalna {center['feels']}°C), {center['desc']}, wiatr {center['wind']} km/h.
-- Skrzyczne (1257 m): temp {summit['temp']}°C (odczuwalna {summit['feels']}°C), {summit['desc']}, wiatr {summit['wind']} km/h, porywy do {summit['gusts']} km/h.
-
-Napisz MAKSYMALNIE 2 krótkie, konkretne zdania po polsku dla turysty sprawdzającego warunki na telefonie.
-Zasady:
-- Zero przywitań typu "Cześć" czy "Dzień dobry".
-- Najpierw wskaż największe ryzyko (np. silny wiatr powyżej 40 km/h na górze, mgła lub duży mróz).
-- Podaj jedną praktyczną radę (np. jak się ubrać albo czego się spodziewać na szczycie).
-- Nie wymyślaj statusów wyciągów ani korków, jeśli ich nie dostałeś.
-""".strip()
-
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-    payload = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 120}
-    }).encode("utf-8")
-
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=20) as response:
-            res_data = json.loads(response.read().decode("utf-8"))
-        return res_data["candidates"][0]["content"]["parts"][0]["text"].strip()
-    except Exception as e:
-        print(f"Błąd Gemini API: {e}")
-        return f"Na Skrzycznem {summit['temp']}°C (porywy do {summit['gusts']} km/h), w centrum {center['temp']}°C."
-
-def main():
-    now_pl = datetime.now(timezone.utc).astimezone(ZoneInfo("Europe/Warsaw"))
-    c_raw = fetch_weather(LOCATIONS["center"]["lat"], LOCATIONS["center"]["lon"])
-    s_raw = fetch_weather(LOCATIONS["summit"]["lat"], LOCATIONS["summit"]["lon"])
-
-    center = {
-        "temp": round(c_raw["temperature_2m"]),
-        "feels": round(c_raw["apparent_temperature"]),
-        "wind": round(c_raw["wind_speed_10m"]),
-        "gusts": round(c_raw["wind_gusts_10m"]),
-        "desc": weather_code_to_pl(c_raw["weather_code"]),
-    }
-    summit = {
-        "temp": round(s_raw["temperature_2m"]),
-        "feels": round(s_raw["apparent_temperature"]),
-        "wind": round(s_raw["wind_speed_10m"]),
-        "gusts": round(s_raw["wind_gusts_10m"]),
-        "desc": weather_code_to_pl(s_raw["weather_code"]),
-    }
-
-    ai_verdict = generate_ai_verdict(center, summit, now_pl)
-
-    output = {
-        "updated_at": now_pl.strftime("%H:%M"),
-        "season": "winter",
-        "ai_verdict": ai_verdict,
-        "weather_center": center,
-        "weather_summit": summit,
-        "resorts": [
-            {
-                "name": "Szczyrk Mountain Resort",
-                "note": "Sprawdź trasy",
-                "status": "open",
-                "url": "https://www.szczyrkowski.pl/osrodek/warunki-narciarskie"
-            },
-            {
-                "name": "COS Skrzyczne",
-                "note": "Sprawdź wyciągi",
-                "status": "open",
-                "url": "https://skrzyczne.cos.pl/warunki-narciarskie"
-            },
-            {
-                "name": "Beskid Sport Arena",
-                "note": "Sprawdź stok",
-                "status": "open",
-                "url": "https://beskidsportarena.pl/warunki-narciarskie/"
-            }
-        ],
-        "traffic": [
-            {
-                "route": "Z Bielska-Białej (przez Buczkowice)",
-                "time": "Sprawdź korek",
-                "url": "https://www.google.com/maps/dir/Bielsko-Bia%C5%82a/Szczyrk/"
-            },
-            {
-                "route": "Z Wisły (przez Salmopol / Biały Krzyż)",
-                "time": "Sprawdź drogę",
-                "url": "https://www.google.com/maps/dir/Wis%C5%82a/Szczyrk/"
-            },
-            {
-                "route": "Z Żywca (przez Łodygowice)",
-                "time": "Sprawdź korek",
-                "url": "https://www.google.com/maps/dir/%C5%BBywiec/Szczyrk/"
-            }
-        ],
-        "parkings": [
-            {
-                "name": "Parking pod Gondolą",
-                "url": "https://maps.google.com/?q=Szczyrk+Gondola+Parking",
-                "status": "Otwarty"
-            },
-            {
-                "name": "Parking Solisko",
-                "url": "https://maps.google.com/?q=Szczyrk+Solisko+Parking",
-                "status": "Otwarty"
-            },
-            {
-                "name": "Parking Salmopol / Biały Krzyż",
-                "url": "https://maps.google.com/?q=Przelecz+Salmopolska+Bialy+Krzyz+Parking",
-                "status": "Otwarty"
-            }
-        ]
-    }
-
-    with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
-    print(f"Zapisano data.json o {output['updated_at']}")
-
-if __name__ == "__main__":
-    main()
+    loadData();
+  </script>
+</body>
+</html>
