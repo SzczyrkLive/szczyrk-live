@@ -1,14 +1,34 @@
 import json
 import os
+import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 import urllib.request
+import urllib.error
 
 # 1. Współrzędne i stałe
 LOCATIONS = {
     "center": {"lat": 49.7186, "lon": 19.0315, "name": "Centrum (470 m)"},
     "summit": {"lat": 49.6844, "lon": 19.0303, "name": "Skrzyczne (1257 m)"},
 }
+
+RESORTS_CONFIG = [
+    {
+        "name": "Szczyrk Mountain Resort",
+        "url": "https://www.szczyrkowski.pl/",
+        "check_url": "https://www.szczyrkowski.pl/osrodek/warunki-narciarskie",
+    },
+    {
+        "name": "COS Skrzyczne",
+        "url": "https://skrzyczne.cos.pl/",
+        "check_url": "https://skrzyczne.cos.pl/",
+    },
+    {
+        "name": "Beskid Sport Arena",
+        "url": "https://beskidsportarena.pl/",
+        "check_url": "https://beskidsportarena.pl/",
+    },
+]
 
 def fetch_weather(lat, lon):
     url = (
@@ -20,8 +40,7 @@ def fetch_weather(lat, lon):
         f"&timezone=Europe%2FWarsaw"
     )
     with urllib.request.urlopen(url, timeout=15) as response:
-        data = json.loads(response.read().decode("utf-8"))
-    return data
+        return json.loads(response.read().decode("utf-8"))
 
 def weather_code_to_pl(code):
     mapping = {
@@ -31,6 +50,58 @@ def weather_code_to_pl(code):
         80: "przelotny deszcz", 85: "przelotny śnieg", 95: "burza"
     }
     return mapping.get(code, "zmiennie")
+
+def check_resort_status(resort):
+    """Lekkie sprawdzenie statusu ośrodka bez zewnętrznych bibliotek."""
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+        ),
+        "Accept-Language": "pl-PL,pl;q=0.9",
+    }
+    req = urllib.request.Request(resort["check_url"], headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            html = resp.read().decode("utf-8", errors="ignore").lower()
+    except Exception as e:
+        print(f"[SCRAPE] {resort['name']}: brak dostępu ({e})")
+        return {"name": resort["name"], "status": "unknown", "note": "Sprawdź trasy", "url": resort["url"]}
+
+    # Usuwamy tagi HTML, żeby szukać w czystym tekście
+    text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
+    text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\s+", " ", text)
+
+    # Szukamy jawnych komunikatów o zamknięciu całego ośrodka
+    closed_patterns = [
+        r"ośrodek\s+(?:jest\s+)?(?:tymczasowo\s+)?zamknięty",
+        r"stok\s+(?:jest\s+)?nieczynny",
+        r"koleje\s+(?:są\s+)?nieczynne",
+        r"brak\s+czynnych\s+tras",
+        r"sezon\s+zakończony",
+        r"0\s*/\s*\d+\s*(?:tras|wyciąg)",
+    ]
+    if any(re.search(p, text) for p in closed_patterns):
+        return {"name": resort["name"], "status": "closed", "note": "Zamknięte", "url": resort["url"]}
+
+    # Szukamy informacji w formacie np. "czynne trasy: 3/5" albo "3 z 5 tras"
+    frac_match = re.search(r"(\d{1,2})\s*(?:/|z)\s*(\d{1,2})\s*(?:tras|wyciąg)", text)
+    if frac_match:
+        opened, total = int(frac_match.group(1)), int(frac_match.group(2))
+        if total > 0 and opened <= total:
+            if opened == 0:
+                return {"name": resort["name"], "status": "closed", "note": f"0/{total} czynnych", "url": resort["url"]}
+            if opened < total:
+                return {"name": resort["name"], "status": "partial", "note": f"Czynne {opened}/{total}", "url": resort["url"]}
+            return {"name": resort["name"], "status": "open", "note": f"Otwarte {opened}/{total}", "url": resort["url"]}
+
+    # Ogólne wykrycie otwarcia
+    if re.search(r"(?:trasy|wyciągi|ośrodek)\s+(?:są\s+)?(?:otwarte|czynne)", text):
+        return {"name": resort["name"], "status": "open", "note": "Otwarte (auto)", "url": resort["url"]}
+
+    return {"name": resort["name"], "status": "unknown", "note": "Sprawdź trasy", "url": resort["url"]}
 
 def generate_ai_verdict(center, summit, now_pl):
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -104,6 +175,7 @@ def main():
             "możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków."
         )
 
+    resorts = [check_resort_status(r) for r in RESORTS_CONFIG]
     ai_verdict = generate_ai_verdict(center, summit, now_pl)
 
     output = {
@@ -113,26 +185,7 @@ def main():
         "ai_verdict": ai_verdict,
         "weather_center": center,
         "weather_summit": summit,
-        "resorts": [
-            {
-                "name": "Szczyrk Mountain Resort",
-                "note": "Trasy i kamery",
-                "status": "open",
-                "url": "https://www.szczyrkowski.pl/"
-            },
-            {
-                "name": "COS Skrzyczne",
-                "note": "Wyciągi i kamery",
-                "status": "open",
-                "url": "https://skrzyczne.cos.pl/"
-            },
-            {
-                "name": "Beskid Sport Arena",
-                "note": "Stok i kamery",
-                "status": "open",
-                "url": "https://beskidsportarena.pl/"
-            }
-        ],
+        "resorts": resorts,
         "traffic": [
             {
                 "route": "Z Bielska-Białej (przez Buczkowice)",
