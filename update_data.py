@@ -52,7 +52,7 @@ def weather_code_to_pl(code):
     return mapping.get(code, "zmiennie")
 
 def check_resort_status(resort):
-    """Lekkie sprawdzenie statusu ośrodka bez zewnętrznych bibliotek."""
+    """Sprawdza status ośrodka i zlicza otwarte/zamknięte wyciągi."""
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -68,25 +68,27 @@ def check_resort_status(resort):
         print(f"[SCRAPE] {resort['name']}: brak dostępu ({e})")
         return {"name": resort["name"], "status": "unknown", "note": "Sprawdź trasy", "url": resort["url"]}
 
-    # Usuwamy tagi HTML, żeby szukać w czystym tekście
     text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
     text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\s+", " ", text)
 
-    # Szukamy jawnych komunikatów o zamknięciu całego ośrodka
-    closed_patterns = [
-        r"ośrodek\s+(?:jest\s+)?(?:tymczasowo\s+)?zamknięty",
-        r"stok\s+(?:jest\s+)?nieczynny",
-        r"koleje\s+(?:są\s+)?nieczynne",
-        r"brak\s+czynnych\s+tras",
-        r"sezon\s+zakończony",
-        r"0\s*/\s*\d+\s*(?:tras|wyciąg)",
-    ]
-    if any(re.search(p, text) for p in closed_patterns):
+    # Specjalna reguła pod COS Skrzyczne ("Otwarty do HH:MM" / "Zamknięty")
+    open_lifts = len(re.findall(r"otwarty\s+do\s+\d{1,2}:\d{2}", text))
+    closed_lifts = len(re.findall(r"\bzamknięty\b", text))
+    if open_lifts > 0 or closed_lifts > 0:
+        total = open_lifts + closed_lifts
+        print(f"[SCRAPE] {resort['name']}: wykryto open={open_lifts}, closed={closed_lifts}")
+        if open_lifts == 0:
+            return {"name": resort["name"], "status": "closed", "note": "Zamknięte", "url": resort["url"]}
+        if closed_lifts > 0:
+            return {"name": resort["name"], "status": "partial", "note": f"Czynne {open_lifts}/{total}", "url": resort["url"]}
+        return {"name": resort["name"], "status": "open", "note": f"Otwarte {open_lifts}/{total}", "url": resort["url"]}
+
+    # Ogólne frazy dla pozostałych ośrodków (SMR / BSA)
+    if re.search(r"ośrodek\s+(?:jest\s+)?(?:tymczasowo\s+)?zamknięty|stok\s+(?:jest\s+)?nieczynny|nieczynne\s+do\s+odwołania|sezon\s+zakończony", text):
         return {"name": resort["name"], "status": "closed", "note": "Zamknięte", "url": resort["url"]}
 
-    # Szukamy informacji w formacie np. "czynne trasy: 3/5" albo "3 z 5 tras"
     frac_match = re.search(r"(\d{1,2})\s*(?:/|z)\s*(\d{1,2})\s*(?:tras|wyciąg)", text)
     if frac_match:
         opened, total = int(frac_match.group(1)), int(frac_match.group(2))
@@ -97,11 +99,9 @@ def check_resort_status(resort):
                 return {"name": resort["name"], "status": "partial", "note": f"Czynne {opened}/{total}", "url": resort["url"]}
             return {"name": resort["name"], "status": "open", "note": f"Otwarte {opened}/{total}", "url": resort["url"]}
 
-    # Ogólne wykrycie otwarcia
-    if re.search(r"(?:trasy|wyciągi|ośrodek)\s+(?:są\s+)?(?:otwarte|czynne)", text):
-        return {"name": resort["name"], "status": "open", "note": "Otwarte (auto)", "url": resort["url"]}
-
+    print(f"[SCRAPE] {resort['name']}: brak dopasowania (długość tekstu: {len(text)})")
     return {"name": resort["name"], "status": "unknown", "note": "Sprawdź trasy", "url": resort["url"]}
+
 
 def generate_ai_verdict(center, summit, now_pl):
     api_key = os.environ.get("GEMINI_API_KEY")
