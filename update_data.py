@@ -15,18 +15,18 @@ LOCATIONS = {
 RESORTS_CONFIG = [
     {
         "name": "Szczyrk Mountain Resort",
-        "url": "https://www.szczyrkowski.pl/",
-        "check_url": "https://www.szczyrkowski.pl/osrodek/warunki-narciarskie",
+        "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje",
+        "check_url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje",
     },
     {
         "name": "COS Skrzyczne",
-        "url": "https://skrzyczne.cos.pl/",
-        "check_url": "https://skrzyczne.cos.pl/",
+        "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki",
+        "check_url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki",
     },
     {
         "name": "Beskid Sport Arena",
-        "url": "https://beskidsportarena.pl/",
-        "check_url": "https://beskidsportarena.pl/",
+        "url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie",
+        "check_url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie",
     },
 ]
 
@@ -52,7 +52,7 @@ def weather_code_to_pl(code):
     return mapping.get(code, "zmiennie")
 
 def check_resort_status(resort):
-    """Sprawdza status ośrodka i zlicza otwarte/zamknięte wyciągi."""
+    """Sprawdza status ośrodka według struktury konkretnych stron."""
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -73,34 +73,55 @@ def check_resort_status(resort):
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\s+", " ", text)
 
-    # Specjalna reguła pod COS Skrzyczne ("Otwarty do HH:MM" / "Zamknięty")
-    open_lifts = len(re.findall(r"otwarty\s+do\s+\d{1,2}:\d{2}", text))
-    closed_lifts = len(re.findall(r"\bzamknięty\b", text))
-    if open_lifts > 0 or closed_lifts > 0:
+    name = resort["name"]
+
+    # 1. Beskid Sport Arena: tabela tras ("otwarta" / "zamknięta")
+    if "beskid sport arena" in name.lower():
+        closed_trails = len(re.findall(r"\bzamknięta\b", text))
+        open_trails = len(re.findall(r"\botwarta\b", text))
+        # W nagłówku tabeli jest napis "Trasa otwarta/O Trasa zamknięta/Z",
+        # więc jeśli wykryje po 1 wystąpieniu nagłówkowym, odejmujemy je
+        if "trasa otwarta/o" in text and open_trails > 0:
+            open_trails -= 1
+        if "trasa zamknięta/z" in text and closed_trails > 0:
+            closed_trails -= 1
+        print(f"[SCRAPE] BSA: open={open_trails}, closed={closed_trails}")
+        total = open_trails + closed_trails
+        if total > 0:
+            if open_trails == 0:
+                return {"name": name, "status": "closed", "note": "Zamknięte", "url": resort["url"]}
+            if closed_trails > 0:
+                return {"name": name, "status": "partial", "note": f"Czynne {open_trails}/{total}", "url": resort["url"]}
+            return {"name": name, "status": "open", "note": f"Otwarte {open_trails}/{total}", "url": resort["url"]}
+
+    # 2. COS Skrzyczne: widget wyciągów ("otwarty do HH:MM" / "zamknięty")
+    if "cos skrzyczne" in name.lower():
+        open_lifts = len(re.findall(r"otwarty\s+do\s+\d{1,2}:\d{2}", text))
+        closed_lifts = len(re.findall(r"\bzamknięty\b", text))
+        print(f"[SCRAPE] COS: open={open_lifts}, closed={closed_lifts}")
         total = open_lifts + closed_lifts
-        print(f"[SCRAPE] {resort['name']}: wykryto open={open_lifts}, closed={closed_lifts}")
-        if open_lifts == 0:
-            return {"name": resort["name"], "status": "closed", "note": "Zamknięte", "url": resort["url"]}
-        if closed_lifts > 0:
-            return {"name": resort["name"], "status": "partial", "note": f"Czynne {open_lifts}/{total}", "url": resort["url"]}
-        return {"name": resort["name"], "status": "open", "note": f"Otwarte {open_lifts}/{total}", "url": resort["url"]}
+        if total > 0:
+            if open_lifts == 0:
+                return {"name": name, "status": "closed", "note": "Zamknięte", "url": resort["url"]}
+            if closed_lifts > 0:
+                return {"name": name, "status": "partial", "note": f"Czynne {open_lifts}/{total}", "url": resort["url"]}
+            return {"name": name, "status": "open", "note": f"Otwarte {open_lifts}/{total}", "url": resort["url"]}
 
-    # Ogólne frazy dla pozostałych ośrodków (SMR / BSA)
-    if re.search(r"ośrodek\s+(?:jest\s+)?(?:tymczasowo\s+)?zamknięty|stok\s+(?:jest\s+)?nieczynny|nieczynne\s+do\s+odwołania|sezon\s+zakończony", text):
-        return {"name": resort["name"], "status": "closed", "note": "Zamknięte", "url": resort["url"]}
+    # 3. SMR: wykrywanie po klasach/tekstach statusu ikon (otwarty/zamknięty/check/close)
+    if "mountain resort" in name.lower():
+        open_icons = len(re.findall(r'(?:status-open|icon-open|alt=["\']otwart|title=["\']otwart)', html))
+        closed_icons = len(re.findall(r'(?:status-closed|icon-closed|alt=["\']zamknięt|title=["\']zamknięt)', html))
+        print(f"[SCRAPE] SMR: open_icons={open_icons}, closed_icons={closed_icons}")
+        total = open_icons + closed_icons
+        if total > 0:
+            if open_icons == 0:
+                return {"name": name, "status": "closed", "note": "Zamknięte", "url": resort["url"]}
+            if closed_icons > 0:
+                return {"name": name, "status": "partial", "note": f"Czynne {open_icons}/{total}", "url": resort["url"]}
+            return {"name": name, "status": "open", "note": f"Otwarte {open_icons}/{total}", "url": resort["url"]}
 
-    frac_match = re.search(r"(\d{1,2})\s*(?:/|z)\s*(\d{1,2})\s*(?:tras|wyciąg)", text)
-    if frac_match:
-        opened, total = int(frac_match.group(1)), int(frac_match.group(2))
-        if total > 0 and opened <= total:
-            if opened == 0:
-                return {"name": resort["name"], "status": "closed", "note": f"0/{total} czynnych", "url": resort["url"]}
-            if opened < total:
-                return {"name": resort["name"], "status": "partial", "note": f"Czynne {opened}/{total}", "url": resort["url"]}
-            return {"name": resort["name"], "status": "open", "note": f"Otwarte {opened}/{total}", "url": resort["url"]}
-
-    print(f"[SCRAPE] {resort['name']}: brak dopasowania (długość tekstu: {len(text)})")
-    return {"name": resort["name"], "status": "unknown", "note": "Sprawdź trasy", "url": resort["url"]}
+    print(f"[SCRAPE] {name}: brak dopasowania (długość tekstu: {len(text)})")
+    return {"name": name, "status": "unknown", "note": "Sprawdź trasy", "url": resort["url"]}
 
 
 def generate_ai_verdict(center, summit, now_pl):
