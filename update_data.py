@@ -103,17 +103,29 @@ def parse_bsa():
     bsa_res = {"name": "Beskid Sport Arena", "status": "unknown", "note": "Sprawdź trasy", "url": URL_BSA}
     try:
         html = fetch_url(URL_BSA).lower()
-        text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
-        text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
-        text = re.sub(r"<[^>]+>", " ", text)
-        text = re.sub(r"\s+", " ", text)
+        # Liczymy tylko komórki <td> tabeli, żeby pominąć nagłówek <th>
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", html, flags=re.S)
+        open_trails = 0
+        closed_trails = 0
+        for cell in cells:
+            clean = re.sub(r"<[^>]+>", " ", cell).strip()
+            if clean == "otwarta":
+                open_trails += 1
+            elif clean == "zamknięta":
+                closed_trails += 1
 
-        closed_trails = len(re.findall(r"\bzamknięta\b", text))
-        open_trails = len(re.findall(r"\botwarta\b", text))
-        if "trasa otwarta/o" in text and open_trails > 0:
-            open_trails -= 1
-        if "trasa zamknięta/z" in text and closed_trails > 0:
-            closed_trails -= 1
+        # Fallback: jeśli nie znalazło po <td>, szukamy w czystym tekście
+        if open_trails == 0 and closed_trails == 0:
+            text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
+            text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
+            text = re.sub(r"<[^>]+>", " ", text)
+            text = re.sub(r"\s+", " ", text)
+            closed_trails = len(re.findall(r"\bzamknięta\b", text))
+            open_trails = len(re.findall(r"\botwarta\b", text))
+            if "trasa otwarta/o" in text and open_trails > 0:
+                open_trails -= 1
+            if "trasa zamknięta/z" in text and closed_trails > 0:
+                closed_trails -= 1
 
         total = open_trails + closed_trails
         print(f"[SCRAPE] BSA trasy: {open_trails}/{total}")
@@ -123,6 +135,7 @@ def parse_bsa():
         print(f"[SCRAPE] Błąd pobierania BSA: {e}")
 
     return bsa_res
+
 
 def generate_ai_verdict(center, summit, now_pl):
     api_key = os.environ.get("GEMINI_API_KEY")
