@@ -1,25 +1,25 @@
 {
-  "updated_at": "12:33",
+  "updated_at": "13:29",
   "season": "winter",
   "wind_alert": null,
-  "ai_verdict": "Na Skrzycznem -3°C (porywy do 32 km/h), w centrum 2°C.",
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 30 km/h), w centrum 2°C.",
   "weather_center": {
     "temp": 2,
     "feels": -1,
     "wind": 9,
-    "gusts": 23,
-    "desc": "mżawka",
-    "temp_min": 1,
-    "snow_24h": 1.7
+    "gusts": 22,
+    "desc": "pochmurno",
+    "temp_min": 0,
+    "snow_24h": 1.6
   },
   "weather_summit": {
     "temp": -3,
     "feels": -7,
-    "wind": 12,
-    "gusts": 32,
+    "wind": 11,
+    "gusts": 30,
     "desc": "lekki śnieg",
-    "temp_min": -4,
-    "snow_24h": 1.7
+    "temp_min": -3,
+    "snow_24h": 1.6
   },
   "resorts": [
     {
@@ -31,7 +31,7 @@
     {
       "name": "COS Skrzyczne",
       "status": "partial",
-      "note": "Czynne 2/3 kolei",
+      "note": "Czynne 3/7 tras",
       "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki"
     },
     {
