@@ -1,5 +1,5 @@
 {
-  "updated_at": "11:37",
+  "updated_at": "12:31",
   "season": "winter",
   "wind_alert": null,
   "ai_verdict": "Na Skrzycznem -3°C (porywy do 23 km/h), w centrum 2°C.",
@@ -7,7 +7,7 @@
     "temp": 2,
     "feels": -1,
     "wind": 9,
-    "gusts": 20,
+    "gusts": 21,
     "desc": "mżawka",
     "temp_min": 1,
     "snow_24h": 8.9
@@ -31,7 +31,7 @@
     {
       "name": "COS Skrzyczne",
       "status": "partial",
-      "note": "Czynne 3/7 tras",
+      "note": "Czynne 4/8 tras",
       "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki"
     },
     {
