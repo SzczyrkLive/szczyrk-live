@@ -1,5 +1,5 @@
 {
-  "updated_at": "15:38",
+  "updated_at": "16:33",
   "season": "winter",
   "wind_alert": null,
   "ai_verdict": "Na Skrzycznem -3°C (porywy do 21 km/h), w centrum 2°C.",
@@ -7,14 +7,14 @@
     "temp": 2,
     "feels": -1,
     "wind": 6,
-    "gusts": 15,
+    "gusts": 17,
     "desc": "mżawka",
     "temp_min": 1,
     "snow_24h": 8.5
   },
   "weather_summit": {
     "temp": -3,
-    "feels": -7,
+    "feels": -6,
     "wind": 6,
     "gusts": 21,
     "desc": "lekki śnieg",
@@ -36,8 +36,8 @@
     },
     {
       "name": "Beskid Sport Arena",
-      "status": "partial",
-      "note": "Czynne 2/4 tras",
+      "status": "unknown",
+      "note": "Sprawdź trasy",
       "url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie"
     }
   ],
