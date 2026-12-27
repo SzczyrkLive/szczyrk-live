@@ -1,23 +1,23 @@
 {
-  "updated_at": "07:37",
+  "updated_at": "08:44",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 66 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -2°C (porywy do 66 km/h), w centrum 1°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 69 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 69 km/h), w centrum 2°C.",
   "weather_center": {
-    "temp": 1,
-    "feels": -3,
-    "wind": 6,
-    "gusts": 17,
-    "desc": "częściowe zachmurzenie",
+    "temp": 2,
+    "feels": -2,
+    "wind": 10,
+    "gusts": 29,
+    "desc": "pochmurno",
     "temp_min": 1,
     "snow_24h": 0.0
   },
   "weather_summit": {
-    "temp": -2,
-    "feels": -9,
-    "wind": 27,
-    "gusts": 66,
-    "desc": "częściowe zachmurzenie",
+    "temp": -3,
+    "feels": -10,
+    "wind": 30,
+    "gusts": 69,
+    "desc": "pochmurno",
     "temp_min": -3,
     "snow_24h": 0.0
   },
@@ -25,7 +25,7 @@
     {
       "name": "Szczyrk Mountain Resort",
       "status": "partial",
-      "note": "Czynne 4/6 kolei",
+      "note": "Czynne 5/6 kolei",
       "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje"
     },
     {
