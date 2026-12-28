@@ -1,8 +1,8 @@
 {
-  "updated_at": "17:40",
+  "updated_at": "18:38",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 47 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -2°C (porywy do 47 km/h), w centrum 3°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 46 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -2°C (porywy do 46 km/h), w centrum 4°C.",
   "beskidzka_traffic": {
     "status": "unknown",
     "label": "Sprawdź mapę",
@@ -11,19 +11,19 @@
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
-    "temp": 3,
-    "feels": -2,
-    "wind": 22,
-    "gusts": 50,
-    "desc": "deszcz",
+    "temp": 4,
+    "feels": -1,
+    "wind": 20,
+    "gusts": 49,
+    "desc": "lekki deszcz",
     "temp_min": 0,
     "snow_24h": 4.8
   },
   "weather_summit": {
     "temp": -2,
     "feels": -7,
-    "wind": 17,
-    "gusts": 47,
+    "wind": 18,
+    "gusts": 46,
     "desc": "śnieg",
     "temp_min": -4,
     "snow_24h": 4.8
