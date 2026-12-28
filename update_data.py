@@ -185,31 +185,40 @@ def parse_bsa():
     return bsa_res
 
 
-def generate_ai_verdict(center, summit, now_pl):
+def generate_ai_verdict(center, summit, resorts, now_pl):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         return "Brak klucza API — sprawdź parametry pogody i komunikaty ośrodków poniżej."
 
+    resorts_summary = "\n".join(
+        f"- {r['name']}: {r['note']} (status: {r['status']})"
+        for r in resorts
+    )
+
     prompt = f"""
 Jesteś lokalnym przewodnikiem i koordynatorem narciarskim w Szczyrku.
 Aktualny czas: {now_pl.strftime('%A, %H:%M')}.
+
 Dane pogodowe:
 - Centrum (470 m): temp {center['temp']}°C (odczuwalna {center['feels']}°C), {center['desc']}, wiatr {center['wind']} km/h.
 - Skrzyczne (1257 m): temp {summit['temp']}°C (odczuwalna {summit['feels']}°C), {summit['desc']}, wiatr {summit['wind']} km/h, porywy do {summit['gusts']} km/h.
 - Prognoza 24h na górze: min. temp {summit['temp_min']}°C, opad śniegu ~{summit['snow_24h']} cm.
 
-Napisz MAKSYMALNIE 2 krótkie, konkretne zdania po polsku dla turysty sprawdzającego warunki na telefonie.
+Status ośrodków narciarskich:
+{resorts_summary}
+
+Napisz MAKSYMALNIE 2 krótkie, konkretne zdania po polsku dla narciarza sprawdzającego warunki na telefonie.
 Zasady:
 - Zero przywitań typu "Cześć" czy "Dzień dobry".
-- Najpierw wskaż największe ryzyko (np. silny wiatr powyżej 40 km/h na górze, mgła lub duży mróz).
-- Podaj jedną praktyczną radę (np. jak się ubrać albo czego się spodziewać na szczycie).
-- Nie wymyślaj statusów wyciągów ani korków, jeśli ich nie dostałeś.
+- W pierwszym zdaniu wskaż kluczowy warunek pogodowy (np. silny wiatr/porywy powyżej 40 km/h, mróz, mgłę lub opad) oraz realny stan ośrodków (co jest otwarte lub zamknięte).
+- W drugim zdaniu daj jedną praktyczną radę (np. czy warto jechać, jak się ubrać albo na który ośrodek zwrócić uwagę).
+- Opieraj się wyłącznie na powyższych danych, nic nie zmyślaj.
 """.strip()
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 120}
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 140}
     }).encode("utf-8")
 
     req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
@@ -220,6 +229,7 @@ Zasady:
     except Exception as e:
         print(f"Błąd Gemini API: {e}")
         return f"Na Skrzycznem {summit['temp']}°C (porywy do {summit['gusts']} km/h), w centrum {center['temp']}°C."
+
 
 
 def main():
