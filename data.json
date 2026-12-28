@@ -1,25 +1,25 @@
 {
-  "updated_at": "05:56",
+  "updated_at": "06:54",
   "season": "winter",
   "wind_alert": null,
-  "ai_verdict": "Na Skrzycznem -4°C (porywy do 43 km/h), w centrum 1°C.",
+  "ai_verdict": "Na Skrzycznem -4°C (porywy do 40 km/h), w centrum 2°C.",
   "weather_center": {
-    "temp": 1,
-    "feels": -3,
-    "wind": 8,
-    "gusts": 21,
-    "desc": "pochmurno",
+    "temp": 2,
+    "feels": -2,
+    "wind": 12,
+    "gusts": 31,
+    "desc": "mżawka",
     "temp_min": 0,
-    "snow_24h": 5.5
+    "snow_24h": 5.9
   },
   "weather_summit": {
     "temp": -4,
-    "feels": -9,
-    "wind": 16,
-    "gusts": 43,
-    "desc": "pochmurno",
+    "feels": -8,
+    "wind": 13,
+    "gusts": 40,
+    "desc": "śnieg",
     "temp_min": -4,
-    "snow_24h": 5.5
+    "snow_24h": 5.9
   },
   "resorts": [
     {
