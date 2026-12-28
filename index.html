@@ -286,6 +286,36 @@
     updateClock();
     setInterval(updateClock, 1000);
     loadData();
+    const shareBtn = document.getElementById('share-btn');
+    const shareBtnText = document.getElementById('share-btn-text');
+
+    if (shareBtn) {
+      shareBtn.addEventListener('click', async () => {
+        const shareData = {
+          title: 'SzczyrkLive — warunki na żywo',
+          text: 'Sprawdź aktualne warunki, pogodę na Skrzycznem, status wyciągów i Skibusa w Szczyrku:',
+          url: window.location.href
+        };
+
+        if (navigator.share) {
+          try {
+            await navigator.share(shareData);
+          } catch (err) {
+            // użytkownik zamknął okno udostępniania
+          }
+        } else {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            const original = shareBtnText.textContent;
+            shareBtnText.textContent = 'Skopiowano link! ✓';
+            setTimeout(() => { shareBtnText.textContent = original; }, 2000);
+          } catch (err) {
+            prompt('Skopiuj link do SzczyrkLive:', window.location.href);
+          }
+        }
+      });
+    }
+
   </script>
 </body>
 </html>
