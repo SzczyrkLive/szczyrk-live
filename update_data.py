@@ -43,6 +43,57 @@ def fetch_weather(lat, lon):
         return json.loads(response.read().decode("utf-8"))
 
 
+def fetch_beskidzka_traffic():
+    """Pobiera aktualne natężenie ruchu na ul. Beskidzkiej (DW942) z TomTom Traffic Flow API."""
+    api_key = os.environ.get("TOMTOM_API_KEY")
+    default_res = {
+        "status": "unknown",
+        "label": "Sprawdź mapę",
+        "current_speed": None,
+        "free_flow_speed": None,
+        "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/",
+    }
+    if not api_key:
+        print("[TOMTOM] Brak TOMTOM_API_KEY — pomijam.")
+        return default_res
+
+    lat, lon = 49.7186, 19.0315  # ul. Beskidzka (DW942), centrum Szczyrku
+    url = (
+        f"https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json"
+        f"?point={lat},{lon}&unit=KMPH&key={api_key}"
+    )
+    try:
+        raw = fetch_url(url, timeout=12)
+        data = json.loads(raw)
+        flow = data.get("flowSegmentData", {})
+        cur = flow.get("currentSpeed")
+        free = flow.get("freeFlowSpeed")
+
+        if cur is None or free is None or free <= 0:
+            print("[TOMTOM] Brak pełnych danych prędkości w odpowiedzi API.")
+            return default_res
+
+        ratio = cur / free
+        if ratio >= 0.75:
+            status, label = "open", "Płynnie"
+        elif ratio >= 0.45:
+            status, label = "partial", "Utrudnienia"
+        else:
+            status, label = "closed", "Korek"
+
+        print(f"[TOMTOM] ul. Beskidzka: {cur}/{free} km/h ({label})")
+        return {
+            "status": status,
+            "label": label,
+            "current_speed": round(cur),
+            "free_flow_speed": round(free),
+            "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/",
+        }
+    except Exception as e:
+        print(f"[TOMTOM] Błąd pobierania ruchu: {e}")
+        return default_res
+
+
 def weather_code_to_pl(code):
     mapping = {
         0: "bezchmurnie", 1: "pogodnie", 2: "częściowe zachmurzenie", 3: "pochmurno",
@@ -231,7 +282,6 @@ Zasady:
         return f"Na Skrzycznem {summit['temp']}°C (porywy do {summit['gusts']} km/h), w centrum {center['temp']}°C."
 
 
-
 def main():
     now_pl = datetime.now(timezone.utc).astimezone(ZoneInfo("Europe/Warsaw"))
     c_data = fetch_weather(LOCATIONS["center"]["lat"], LOCATIONS["center"]["lon"])
@@ -268,19 +318,22 @@ def main():
             "możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków."
         )
 
+    beskidzka_traffic = fetch_beskidzka_traffic()
     smr_res = parse_smr()
     cos_res = parse_cos_berg()
     bsa_res = parse_bsa()
-    ai_verdict = generate_ai_verdict(center, summit, now_pl)
+    resorts = [smr_res, cos_res, bsa_res]
+    ai_verdict = generate_ai_verdict(center, summit, resorts, now_pl)
 
     output = {
         "updated_at": now_pl.strftime("%H:%M"),
         "season": "winter",
         "wind_alert": wind_alert,
         "ai_verdict": ai_verdict,
+        "beskidzka_traffic": beskidzka_traffic,
         "weather_center": center,
         "weather_summit": summit,
-        "resorts": [smr_res, cos_res, bsa_res],
+        "resorts": resorts,
         "traffic": [
             {
                 "route": "Z Bielska-Białej (przez Buczkowice)",
