@@ -1,8 +1,8 @@
 {
-  "updated_at": "16:39",
+  "updated_at": "17:39",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 46 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -2°C (porywy do 46 km/h), w centrum 3°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 47 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -2°C (porywy do 47 km/h), w centrum 3°C.",
   "beskidzka_traffic": {
     "status": "unknown",
     "label": "Sprawdź mapę",
@@ -13,18 +13,18 @@
   "weather_center": {
     "temp": 3,
     "feels": -2,
-    "wind": 17,
-    "gusts": 38,
-    "desc": "częściowe zachmurzenie",
+    "wind": 18,
+    "gusts": 39,
+    "desc": "mżawka",
     "temp_min": 2,
     "snow_24h": 0.6
   },
   "weather_summit": {
     "temp": -2,
     "feels": -7,
-    "wind": 17,
-    "gusts": 46,
-    "desc": "częściowe zachmurzenie",
+    "wind": 18,
+    "gusts": 47,
+    "desc": "lekki śnieg",
     "temp_min": -3,
     "snow_24h": 0.6
   },
