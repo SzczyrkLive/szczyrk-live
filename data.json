@@ -1,8 +1,8 @@
 {
-  "updated_at": "05:40",
+  "updated_at": "07:16",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 60 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -2°C (porywy do 60 km/h), w centrum 3°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 46 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 46 km/h), w centrum 2°C.",
   "beskidzka_traffic": {
     "status": "unknown",
     "label": "Sprawdź mapę",
@@ -11,19 +11,19 @@
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
-    "temp": 3,
+    "temp": 2,
     "feels": -2,
-    "wind": 18,
-    "gusts": 50,
+    "wind": 17,
+    "gusts": 36,
     "desc": "pogodnie",
     "temp_min": 2,
     "snow_24h": 0.5
   },
   "weather_summit": {
-    "temp": -2,
+    "temp": -3,
     "feels": -8,
-    "wind": 20,
-    "gusts": 60,
+    "wind": 17,
+    "gusts": 46,
     "desc": "mżawka",
     "temp_min": -3,
     "snow_24h": 0.5
@@ -43,8 +43,8 @@
     },
     {
       "name": "Beskid Sport Arena",
-      "status": "unknown",
-      "note": "Sprawdź trasy",
+      "status": "partial",
+      "note": "Czynne 2/3 tras",
       "url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie"
     }
   ],
