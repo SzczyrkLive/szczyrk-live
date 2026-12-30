@@ -1,5 +1,5 @@
 {
-  "updated_at": "11:38",
+  "updated_at": "12:33",
   "season": "winter",
   "wind_alert": "Silny wiatr na Skrzycznem (porywy do 60 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
   "ai_verdict": "Na Skrzycznem -2°C (porywy do 60 km/h), w centrum 4°C.",
@@ -21,8 +21,8 @@
   },
   "weather_summit": {
     "temp": -2,
-    "feels": -8,
-    "wind": 24,
+    "feels": -7,
+    "wind": 23,
     "gusts": 60,
     "desc": "pochmurno",
     "temp_min": -3,
