@@ -1,8 +1,8 @@
 {
-  "updated_at": "07:51",
+  "updated_at": "09:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 61 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem 0°C (porywy do 61 km/h), w centrum 4°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 66 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem 0°C (porywy do 66 km/h), w centrum 5°C.",
   "beskidzka_traffic": {
     "status": "unknown",
     "label": "Sprawdź mapę",
@@ -11,20 +11,20 @@
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
-    "temp": 4,
-    "feels": 1,
-    "wind": 5,
-    "gusts": 21,
-    "desc": "zmiennie",
+    "temp": 5,
+    "feels": 2,
+    "wind": 12,
+    "gusts": 32,
+    "desc": "pochmurno",
     "temp_min": 4,
     "snow_24h": 0.0
   },
   "weather_summit": {
     "temp": 0,
     "feels": -6,
-    "wind": 24,
-    "gusts": 61,
-    "desc": "zmiennie",
+    "wind": 25,
+    "gusts": 66,
+    "desc": "mgła",
     "temp_min": -2,
     "snow_24h": 0.0
   },
@@ -32,7 +32,7 @@
     {
       "name": "Szczyrk Mountain Resort",
       "status": "partial",
-      "note": "Czynne 5/6 kolei",
+      "note": "Czynne 4/6 kolei",
       "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje"
     },
     {
