@@ -35,8 +35,9 @@ def fetch_weather(lat, lon):
         f"https://api.open-meteo.com/v1/forecast?"
         f"latitude={lat}&longitude={lon}"
         f"&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code"
-        f"&daily=temperature_2m_min,snowfall_sum"
-        f"&forecast_days=1"
+        f"&hourly=temperature_2m,wind_gusts_10m,weather_code"
+        f"&daily=temperature_2m_min"
+        f"&forecast_days=2"
         f"&timezone=Europe%2FWarsaw"
     )
     with urllib.request.urlopen(url, timeout=15) as response:
@@ -104,6 +105,55 @@ def weather_code_to_pl(code):
     return mapping.get(code, "zmiennie")
 
 
+def weather_code_to_icon(code):
+    if code in (0, 1):
+        return "☀️"
+    if code == 2:
+        return "⛅"
+    if code == 3:
+        return "☁️"
+    if code in (45, 48):
+        return "🌫️"
+    if code in (51, 61, 63, 80):
+        return "🌧️"
+    if code in (71, 73, 75, 77, 85):
+        return "❄️"
+    if code == 95:
+        return "⛈️"
+    return "☁️"
+
+
+def extract_next_hours(weather_data, now_pl, offsets=(1, 3, 5, 7)):
+    """Wyciąga prognozę na wybrane najbliższe godziny względem aktualnego czasu."""
+    hourly = weather_data.get("hourly", {})
+    times = hourly.get("time", [])
+    temps = hourly.get("temperature_2m", [])
+    gusts = hourly.get("wind_gusts_10m", [])
+    codes = hourly.get("weather_code", [])
+
+    if not times:
+        return []
+
+    current_key = now_pl.strftime("%Y-%m-%dT%H:00")
+    try:
+        start_idx = times.index(current_key)
+    except ValueError:
+        start_idx = 0
+
+    result = []
+    for off in offsets:
+        idx = start_idx + off
+        if idx < len(times):
+            result.append({
+                "time": times[idx][11:16],
+                "temp": round(temps[idx]),
+                "gusts": round(gusts[idx]),
+                "icon": weather_code_to_icon(codes[idx]),
+                "desc": weather_code_to_pl(codes[idx]),
+            })
+    return result
+
+
 def status_from_counts(opened, total, label="wyciągów"):
     if total == 0:
         return "unknown", "Sprawdź trasy"
@@ -160,7 +210,7 @@ def parse_cos_berg():
         raw = fetch_url(API_COS_BERG)
         data = json.loads(raw)
 
-        # Najpierw liczymy trasy COS (numery 21–27) z tablicy "runs"
+        # Liczymy trasy COS (numery 21–27) z tablicy "runs"
         runs = data.get("runs") or []
         cos_runs = [
             r for r in runs
@@ -253,7 +303,7 @@ Aktualny czas: {now_pl.strftime('%A, %H:%M')}.
 Dane pogodowe:
 - Centrum (470 m): temp {center['temp']}°C (odczuwalna {center['feels']}°C), {center['desc']}, wiatr {center['wind']} km/h.
 - Skrzyczne (1257 m): temp {summit['temp']}°C (odczuwalna {summit['feels']}°C), {summit['desc']}, wiatr {summit['wind']} km/h, porywy do {summit['gusts']} km/h.
-- Prognoza 24h na górze: min. temp {summit['temp_min']}°C, opad śniegu ~{summit['snow_24h']} cm.
+- Prognoza 24h na górze: min. temp {summit['temp_min']}°C.
 
 Status ośrodków narciarskich:
 {resorts_summary}
@@ -299,7 +349,6 @@ def main():
         "gusts": round(c_raw["wind_gusts_10m"]),
         "desc": weather_code_to_pl(c_raw["weather_code"]),
         "temp_min": round(c_daily["temperature_2m_min"][0]) if c_daily.get("temperature_2m_min") else round(c_raw["temperature_2m"]),
-        "snow_24h": round(s_daily["snowfall_sum"][0], 1) if s_daily.get("snowfall_sum") else 0.0,
     }
     summit = {
         "temp": round(s_raw["temperature_2m"]),
@@ -308,8 +357,8 @@ def main():
         "gusts": round(s_raw["wind_gusts_10m"]),
         "desc": weather_code_to_pl(s_raw["weather_code"]),
         "temp_min": round(s_daily["temperature_2m_min"][0]) if s_daily.get("temperature_2m_min") else round(s_raw["temperature_2m"]),
-        "snow_24h": round(s_daily["snowfall_sum"][0], 1) if s_daily.get("snowfall_sum") else 0.0,
     }
+    summit_forecast = extract_next_hours(s_data, now_pl, offsets=(1, 3, 5, 7))
 
     wind_alert = None
     if summit["gusts"] >= 45:
@@ -333,6 +382,7 @@ def main():
         "beskidzka_traffic": beskidzka_traffic,
         "weather_center": center,
         "weather_summit": summit,
+        "summit_forecast": summit_forecast,
         "resorts": resorts,
         "traffic": [
             {
