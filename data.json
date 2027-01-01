@@ -1,60 +1,60 @@
 {
-  "updated_at": "13:03",
-  "updated_iso": "2027-01-01T13:03:18.052892+01:00",
+  "updated_at": "14:27",
+  "updated_iso": "2027-01-01T14:27:51.769459+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 50 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -3°C (porywy do 50 km/h), w centrum 3°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 52 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 52 km/h), w centrum 3°C.",
   "beskidzka_traffic": {
     "status": "partial",
     "label": "Utrudnienia",
-    "current_speed": 27,
+    "current_speed": 23,
     "free_flow_speed": 50,
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
     "temp": 3,
-    "feels": 0,
-    "wind": 8,
-    "gusts": 30,
+    "feels": -1,
+    "wind": 12,
+    "gusts": 32,
     "desc": "bezchmurnie",
     "temp_min": 1
   },
   "weather_summit": {
     "temp": -3,
-    "feels": -8,
-    "wind": 17,
-    "gusts": 50,
+    "feels": -9,
+    "wind": 20,
+    "gusts": 52,
     "desc": "pogodnie",
     "temp_min": -5
   },
   "summit_forecast": [
     {
-      "time": "14:00",
+      "time": "15:00",
       "temp": -3,
-      "gusts": 52,
+      "gusts": 53,
+      "icon": "☀️",
+      "desc": "bezchmurnie"
+    },
+    {
+      "time": "17:00",
+      "temp": -4,
+      "gusts": 57,
+      "icon": "☀️",
+      "desc": "bezchmurnie"
+    },
+    {
+      "time": "19:00",
+      "temp": -4,
+      "gusts": 66,
       "icon": "☀️",
       "desc": "pogodnie"
     },
     {
-      "time": "16:00",
-      "temp": -4,
-      "gusts": 54,
-      "icon": "☀️",
-      "desc": "bezchmurnie"
-    },
-    {
-      "time": "18:00",
-      "temp": -4,
-      "gusts": 56,
-      "icon": "☀️",
-      "desc": "bezchmurnie"
-    },
-    {
-      "time": "20:00",
-      "temp": -4,
-      "gusts": 73,
-      "icon": "⛅",
-      "desc": "częściowe zachmurzenie"
+      "time": "21:00",
+      "temp": -3,
+      "gusts": 88,
+      "icon": "☁️",
+      "desc": "pochmurno"
     }
   ],
   "resorts": [
