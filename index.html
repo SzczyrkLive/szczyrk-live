@@ -1,81 +1,124 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#020617">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="SzczyrkLive — aktualne warunki narciarskie, otwarte koleje i trasy (SMR, COS Skrzyczne, BSA), pogoda góra/dół, korki na ul. Beskidzkiej, Skibus i parkingi.">
+
+  <!-- Open Graph (Messenger / WhatsApp / Facebook) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SzczyrkLive — Warunki, wyciągi i korki na żywo">
+  <meta property="og:description" content="Sprawdź w 5 sekund: pogodę na Skrzycznem, otwarte koleje i trasy (SMR, COS, BSA), korek na Beskidzkiej, darmowy Skibus i wolne parkingi.">
+  <meta property="og:locale" content="pl_PL">
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23020617'/%3E%3Cpath d='M10 48L28 18l10 16 6-9 10 23H10z' fill='%2338bdf8'/%3E%3Cpath d='M28 18l-6 10 4 2 3-3 3 3 4-2-8-10z' fill='%23f8fafc'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.json">
-  <title>Szczyrk Live — Warunki, pogoda i parkingi na żywo</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <title>SzczyrkLive — Warunki, wyciągi i parkingi na żywo</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
-  <div class="max-w-md mx-auto px-4 py-6 pb-12">
+  <div class="max-w-md mx-auto px-4 py-5 pb-12">
+
     <!-- Nagłówek -->
-    <header class="flex items-center justify-between gap-2 mb-4">
+    <header class="flex items-center justify-between gap-2 mb-3">
       <div>
         <h1 class="text-2xl font-bold tracking-tight text-white">Szczyrk<span class="text-sky-400">Live</span></h1>
         <p class="text-xs text-slate-400" id="season-label">Tryb Zima • Warunki na żywo</p>
       </div>
       <div class="flex items-center gap-2">
-        <!-- Aktualna godzina -->
-        <div class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-center">
+        <div class="bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded-xl text-center">
           <p class="text-[9px] uppercase tracking-wider text-slate-400 leading-none mb-0.5">Godzina</p>
           <span class="text-xs font-mono font-semibold text-white" id="live-clock">--:--</span>
         </div>
-        <!-- Ostatnia aktualizacja danych -->
-        <div class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-center">
-          <p class="text-[9px] uppercase tracking-wider text-slate-400 leading-none mb-0.5 whitespace-nowrap">Ost. aktualizacja</p>
+        <div class="bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded-xl text-center">
+          <p class="text-[9px] uppercase tracking-wider text-slate-400 leading-none mb-0.5 whitespace-nowrap">Aktualizacja</p>
           <div class="flex items-center justify-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="freshness-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span class="text-xs font-mono font-semibold text-emerald-300" id="updated-at">--:--</span>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Alert wiatrowy (widoczny tylko przy silnym wietrze) -->
+    <!-- Szybka nawigacja po sekcjach -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3">
+      <a href="#sec-pogoda" class="shrink-0 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-medium px-3 py-1.5 rounded-full transition">🌡️ Pogoda</a>
+      <a href="#sec-osrodki" class="shrink-0 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-medium px-3 py-1.5 rounded-full transition">⛷️ Stoki</a>
+      <a href="#sec-ruch" class="shrink-0 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-medium px-3 py-1.5 rounded-full transition">🚗 Ruch</a>
+      <a href="#sec-skibus" class="shrink-0 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-medium px-3 py-1.5 rounded-full transition">🚌 Skibus</a>
+      <a href="#sec-parkingi" class="shrink-0 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-medium px-3 py-1.5 rounded-full transition">🅿️ Parkingi</a>
+      <a href="#sec-kamery" class="shrink-0 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-medium px-3 py-1.5 rounded-full transition">📹 Kamery</a>
+    </nav>
+
+    <!-- Ostrzeżenie o nieświeżych danych (tylko gdy > 90 min opóźnienia) -->
+    <div id="stale-alert-box" class="hidden bg-slate-900 border border-slate-700 rounded-2xl px-3.5 py-2.5 mb-3 text-[11px] text-slate-300">
+      ⏱️ Dane mogą być starsze niż 90 min — trwa kolejna aktualizacja w tle.
+    </div>
+
+    <!-- Alert wiatrowy -->
     <div id="wind-alert-box" class="hidden bg-amber-950/50 border border-amber-600/60 rounded-2xl p-3.5 mb-4">
-      <p class="text-xs font-semibold text-amber-300 mb-0.5">⚠️ Alert wiatrowy</p>
+      <p class="text-xs font-semibold text-amber-300 mb-0.5">⚠️ Alert wiatrowy na Skrzycznem</p>
       <p id="wind-alert-text" class="text-xs text-amber-100 leading-relaxed"></p>
     </div>
 
     <!-- Werdykt AI -->
     <section class="bg-gradient-to-br from-sky-900/60 to-slate-900 border border-sky-700/50 rounded-2xl p-4 mb-4 shadow-lg">
-      <div class="flex items-center gap-2 mb-1.5">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">Werdykt AI</span>
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">✨ Szybki werdykt AI</span>
+        <span class="text-[10px] text-slate-400">Automatyczny skrót</span>
       </div>
       <p id="ai-verdict" class="text-sm leading-relaxed text-slate-100">
         Ładowanie aktualnych warunków dla Szczyrku i Skrzycznego...
       </p>
     </section>
 
-    <!-- Ruch na ul. Beskidzkiej (DW942) -->
-    <section id="beskidzka-card" class="mb-4">
-    <!-- Interaktywna mapka korków (TomTom + Leaflet) -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden mb-4">
-      <div id="traffic-map" class="h-56 w-full z-0"></div>
-    </section>
-
-      <a id="beskidzka-link" href="https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/" target="_blank" rel="noopener noreferrer"
-         class="flex items-center justify-between bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl px-4 py-3 transition">
+    <!-- Ruch na ul. Beskidzkiej (DW942) + Leniwie ładowana mapa -->
+    <section id="sec-ruch" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+      <div class="flex items-center justify-between gap-2">
         <div>
           <p class="text-[11px] uppercase tracking-wider text-slate-400">Ruch • ul. Beskidzka (DW942)</p>
           <p class="text-sm font-semibold text-white mt-0.5" id="beskidzka-speeds">Ładowanie danych ruchu...</p>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="beskidzka-badge" class="text-xs px-2.5 py-1 rounded-full border font-medium whitespace-nowrap bg-slate-800 border-slate-700 text-slate-300">
-            --
-          </span>
-        </div>
-      </a>
+        <span id="beskidzka-badge" class="text-xs px-2.5 py-1 rounded-full border font-medium whitespace-nowrap bg-slate-800 border-slate-700 text-slate-300">
+          --
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <button id="toggle-map-btn" type="button"
+                class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-sky-300 text-xs font-medium py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+          <span>🗺️</span>
+          <span id="toggle-map-label">Mapa korków</span>
+        </button>
+        <a id="beskidzka-link" href="https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/" target="_blank" rel="noopener noreferrer"
+           class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium py-2 px-3 rounded-xl transition flex items-center justify-center gap-1">
+          <span>Google Maps →</span>
+        </a>
+      </div>
+
+      <!-- Kontener mapy (domyślnie zwinięty, nie blokuje scrollowania na telefonie) -->
+      <div id="traffic-map-wrapper" class="hidden mt-3 rounded-xl overflow-hidden border border-slate-700/80">
+        <div id="traffic-map" class="h-60 w-full z-0"></div>
+        <p id="traffic-map-note" class="text-[10px] text-slate-400 bg-slate-950/90 px-3 py-1.5 text-center">
+          Zielony = płynnie • Pomarańczowy = wolniej • Czerwony = korek
+        </p>
+      </div>
     </section>
 
     <!-- Pogoda: Góra vs Dół -->
-    <section class="grid grid-cols-2 gap-3 mb-3">
+    <section id="sec-pogoda" class="grid grid-cols-2 gap-3 mb-3">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
         <p class="text-xs text-slate-400 mb-1">Centrum (470 m)</p>
         <div class="text-3xl font-bold text-white" id="center-temp">--°C</div>
@@ -101,18 +144,27 @@
 
     <!-- Prognoza godzinowa na Skrzycznem -->
     <section id="summit-forecast-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 mb-5 hidden">
-      <p class="text-[11px] uppercase tracking-wider text-slate-400 mb-2.5">Skrzyczne • Najbliższe godziny</p>
+      <div class="flex items-center justify-between mb-2.5">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400">Skrzyczne • Najbliższe godziny</p>
+        <span class="text-[10px] text-slate-500">Temp. / porywy</span>
+      </div>
       <div id="summit-forecast-list" class="grid grid-cols-4 gap-2 text-center"></div>
     </section>
 
-    <!-- Ośrodki / Statusy tras -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
-      <h2 class="text-sm font-semibold text-white mb-3">Ośrodki narciarskie</h2>
-      <div id="resorts-list" class="space-y-2.5 text-sm"></div>
+    <!-- Ośrodki narciarskie (Interaktywny akordeon: Koleje + Trasy osobno) -->
+    <section id="sec-osrodki" class="mb-4">
+      <div class="flex items-baseline justify-between mb-2.5 px-1">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Ośrodki narciarskie</h2>
+          <p class="text-[11px] text-slate-400">Dotknij ośrodka, aby zobaczyć listę kolei i tras</p>
+        </div>
+        <span id="szczyrk-totals" class="text-[11px] text-sky-300 font-medium"></span>
+      </div>
+      <div id="resorts-list" class="space-y-2.5"></div>
     </section>
 
     <!-- Darmowy Skibus -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+    <section id="sec-skibus" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
       <div class="flex items-start justify-between gap-3 mb-2">
         <div>
           <h2 class="text-sm font-semibold text-white">🚌 Darmowy Skibus</h2>
@@ -127,37 +179,46 @@
         Trasa: <span class="text-white font-medium">Skalite – Skrzyczne – Gondola – Solisko</span> (i z powrotem).
       </p>
       <p class="text-[11px] text-slate-400 leading-relaxed">
-        Darmowe są wyłącznie autobusy z grafiką <span class="text-slate-200 font-medium">GOPASS</span> (w zwykłej linii 120 obowiązuje bilet).
+        Darmowe są wyłącznie autobusy z grafiką <span class="text-slate-200 font-medium">GOPASS</span> (w zwykłej linii 120 obowiązuje bilet). Pro-tip: zaparkuj za darmo na Skalite i podjedź Skibusem pod samą Gondolę.
       </p>
     </section>
 
-    <!-- Dojazd i korki -->
+    <!-- Dojazd do Szczyrku -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
-      <h2 class="text-sm font-semibold text-white mb-3">Dojazd</h2>
+      <h2 class="text-sm font-semibold text-white mb-3">Dojazd do Szczyrku</h2>
       <div id="traffic-list" class="space-y-2 text-sm"></div>
     </section>
 
-    <!-- Parkingi -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
-      <h2 class="text-sm font-semibold text-white mb-3">Szybka nawigacja na parking</h2>
+    <!-- Parkingi z filtrami -->
+    <section id="sec-parkingi" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-sm font-semibold text-white">🅿️ Szybka nawigacja na parking</h2>
+      </div>
+      <!-- Filtry parkingów -->
+      <div id="parking-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3">
+        <button data-filter="all" class="p-filter shrink-0 text-[11px] font-medium px-3 py-1 rounded-full border bg-sky-900/60 border-sky-600 text-sky-200 transition">Wszystkie</button>
+        <button data-filter="free" class="p-filter shrink-0 text-[11px] font-medium px-3 py-1 rounded-full border bg-slate-800/70 border-slate-700 text-slate-300 transition">Bezpłatne</button>
+        <button data-filter="smr" class="p-filter shrink-0 text-[11px] font-medium px-3 py-1 rounded-full border bg-slate-800/70 border-slate-700 text-slate-300 transition">SMR</button>
+        <button data-filter="cos_bsa" class="p-filter shrink-0 text-[11px] font-medium px-3 py-1 rounded-full border bg-slate-800/70 border-slate-700 text-slate-300 transition">COS / BSA / Inne</button>
+      </div>
       <div id="parkings-list" class="grid grid-cols-1 gap-2"></div>
     </section>
 
     <!-- Kamery na żywo -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
-      <h2 class="text-sm font-semibold text-white mb-3">Kamery online (oficjalne)</h2>
+    <section id="sec-kamery" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
+      <h2 class="text-sm font-semibold text-white mb-3">📹 Kamery online (oficjalne)</h2>
       <div class="grid grid-cols-3 gap-2 text-center">
         <a href="https://www.szczyrkowski.pl/resort/kamery" target="_blank" rel="noopener noreferrer"
            class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-2 py-2.5 text-xs font-medium text-sky-300 transition">
-          SMR
+          SMR ↗
         </a>
         <a href="https://skrzyczne.cos.pl/kamery" target="_blank" rel="noopener noreferrer"
            class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-2 py-2.5 text-xs font-medium text-sky-300 transition">
-          COS
+          COS ↗
         </a>
         <a href="https://beskidsportarena.pl/kamery/" target="_blank" rel="noopener noreferrer"
            class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-2 py-2.5 text-xs font-medium text-sky-300 transition">
-          BSA
+          BSA ↗
         </a>
       </div>
     </section>
@@ -194,17 +255,26 @@
 
     <!-- Wskazówka PWA -->
     <p class="text-center text-[11px] text-slate-400 mb-5">
-      💡 Tip: Kliknij „Udostępnij → Dodaj do ekranu początkowego”, aby mieć SzczyrkLive jako ikonę aplikacji.
+      💡 Tip: Kliknij „Udostępnij → Dodaj do ekranu początkowego”, aby mieć SzczyrkLive jak aplikację.
     </p>
 
     <!-- Stopka prawna -->
     <footer class="text-center text-[11px] text-slate-500 leading-relaxed space-y-1">
-      <p>Niezależny serwis informacyjny. Dane pogodowe: Open-Meteo.</p>
-      <p>Podsumowanie warunków generowane automatycznie przez AI na podstawie surowych danych — ma charakter pomocniczy. Przed wyjściem na stok sprawdź oficjalne komunikaty ośrodków.</p>
+      <p>Niezależny serwis informacyjny. Pogoda: Open-Meteo • Ruch: TomTom • Statusy: oficjalne komunikaty ośrodków.</p>
+      <p>Werdykt AI generowany automatycznie na podstawie danych ma charakter pomocniczy. Przed wyjściem na stok sprawdź oficjalne komunikaty ośrodków.</p>
     </footer>
   </div>
 
   <script>
+    // ======================================================
+    // KONFIGURACJA MAPY TOMTOM (ogranicz klucz do swojej domeny w panelu MyTomTom!)
+    // ======================================================
+    const TOMTOM_KEY = 'NRNcjoGCilHDYe5nWoiQXeJd2nqVTOuU';
+
+    let allParkings = [];
+    let currentParkingFilter = 'all';
+    let leafletMap = null;
+
     function updateClock() {
       const now = new Date();
       const timeStr = now.toLocaleTimeString('pl-PL', {
@@ -213,6 +283,271 @@
         minute: '2-digit'
       });
       document.getElementById('live-clock').textContent = timeStr;
+    }
+
+    function getCountBadgeClass(opened, total) {
+      if (!total) return 'bg-slate-800 border-slate-700 text-slate-400';
+      if (opened === 0) return 'bg-rose-950/60 border-rose-700/60 text-rose-300';
+      if (opened < total) return 'bg-amber-950/60 border-amber-700/60 text-amber-300';
+      return 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300';
+    }
+
+    function renderDiffDot(diff) {
+      const map = {
+        green: 'bg-emerald-400',
+        blue: 'bg-sky-400',
+        red: 'bg-rose-500',
+        black: 'bg-slate-100 ring-2 ring-slate-600'
+      };
+      return `<span class="inline-block w-2 h-2 rounded-full shrink-0 ${map[diff] || 'bg-sky-400'}" title="${diff || ''}"></span>`;
+    }
+
+    function renderResorts(resorts) {
+      const statusDots = {
+        open: 'bg-emerald-400',
+        partial: 'bg-amber-400',
+        closed: 'bg-rose-500',
+        unknown: 'bg-slate-500'
+      };
+
+      let sumLiftsOpen = 0, sumLiftsTotal = 0, sumSlopesOpen = 0, sumSlopesTotal = 0;
+      resorts.forEach(r => {
+        sumLiftsOpen += r.lifts_open || 0;
+        sumLiftsTotal += r.lifts_total || 0;
+        sumSlopesOpen += r.slopes_open || 0;
+        sumSlopesTotal += r.slopes_total || 0;
+      });
+
+      const totalsEl = document.getElementById('szczyrk-totals');
+      if (totalsEl && (sumLiftsTotal > 0 || sumSlopesTotal > 0)) {
+        totalsEl.textContent = `Razem: ${sumLiftsOpen}/${sumLiftsTotal} kolei • ${sumSlopesOpen}/${sumSlopesTotal} tras`;
+      }
+
+      const resortsEl = document.getElementById('resorts-list');
+      resortsEl.innerHTML = resorts.map((r, idx) => {
+        const dot = statusDots[r.status] || statusDots.unknown;
+        const lifts = Array.isArray(r.lifts) ? r.lifts : [];
+        const slopes = Array.isArray(r.slopes) ? r.slopes : [];
+        const hasDetails = lifts.length > 0 || slopes.length > 0;
+
+        const liftsTotal = r.lifts_total || 0;
+        const liftsOpen = r.lifts_open || 0;
+        const slopesTotal = r.slopes_total || 0;
+        const slopesOpen = r.slopes_open || 0;
+
+        // Osobne kapsułki: Koleje i Trasy
+        let pillsHtml = '';
+        if (liftsTotal > 0) {
+          pillsHtml += `<span class="text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${getCountBadgeClass(liftsOpen, liftsTotal)}">🚠 ${liftsOpen}/${liftsTotal} kolei</span>`;
+        }
+        if (slopesTotal > 0) {
+          pillsHtml += `<span class="text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${getCountBadgeClass(slopesOpen, slopesTotal)}">⛷️ ${slopesOpen}/${slopesTotal} tras</span>`;
+        }
+        if (!pillsHtml) {
+          pillsHtml = `<span class="text-[11px] px-2.5 py-0.5 rounded-full border bg-slate-800 border-slate-700 text-slate-300">${r.note || 'Sprawdź trasy'}</span>`;
+        }
+        if (r.max_snow_cm) {
+          pillsHtml += `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/70 text-sky-300">❄️ do ${r.max_snow_cm} cm</span>`;
+        }
+
+        // Lista kolei
+        const liftsListHtml = lifts.map(l => `
+          <div class="flex items-center justify-between py-1.5 border-b border-slate-800/70 last:border-0 gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0 ${l.open ? 'bg-emerald-400' : 'bg-rose-500/80'}"></span>
+              <span class="text-xs ${l.open ? 'text-slate-100 font-medium' : 'text-slate-400'} truncate">${l.name}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${l.type ? `<span class="text-[10px] text-slate-500">${l.type}</span>` : ''}
+              <span class="text-[10px] font-medium ${l.open ? 'text-emerald-400' : 'text-rose-400/80'}">${l.open ? 'Czynna' : 'Nieczynna'}</span>
+            </div>
+          </div>
+        `).join('');
+
+        // Lista tras (najpierw otwarte, potem zamknięte)
+        const sortedSlopes = [...slopes].sort((a, b) => Number(b.open) - Number(a.open));
+        const slopesListHtml = sortedSlopes.map(s => `
+          <div class="flex items-center justify-between py-1.5 border-b border-slate-800/70 last:border-0 gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0 ${s.open ? 'bg-emerald-400' : 'bg-rose-500/80'}"></span>
+              ${renderDiffDot(s.difficulty)}
+              <span class="text-xs ${s.open ? 'text-slate-100 font-medium' : 'text-slate-400'} truncate">${s.name}</span>
+              ${s.night ? `<span class="text-[10px]" title="Jazda wieczorna">🌙</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${s.snow_cm > 0 ? `<span class="text-[10px] text-sky-300/90 font-mono">${s.snow_cm}cm</span>` : ''}
+              <span class="text-[10px] font-medium ${s.open ? 'text-emerald-400' : 'text-rose-400/80'}">${s.open ? 'Otwarta' : 'Zamknięta'}</span>
+            </div>
+          </div>
+        `).join('');
+
+        // Zakładki w szufladzie (jeśli są i koleje, i trasy)
+        const showTabs = lifts.length > 0 && slopes.length > 0;
+        const defaultTab = lifts.length > 0 ? 'lifts' : 'slopes';
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden transition">
+            <button type="button" data-resort-toggle="${idx}"
+                    class="w-full text-left p-4 hover:bg-slate-800/40 transition focus:outline-none">
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-2.5 text-sm font-semibold text-white">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dot}"></span>
+                  ${r.name}
+                </span>
+                <span id="chevron-${idx}" class="text-slate-400 text-xs transition-transform duration-200">▼</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
+                ${pillsHtml}
+              </div>
+            </button>
+
+            <div id="resort-drawer-${idx}" class="hidden border-t border-slate-800 bg-slate-950/50 px-4 py-3">
+              ${hasDetails ? `
+                ${showTabs ? `
+                  <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 mb-3">
+                    <button type="button" data-tab-btn="${idx}" data-tab="lifts"
+                            class="tab-btn-${idx} text-xs font-medium py-1.5 rounded-lg bg-sky-900/70 text-sky-200 transition">
+                      🚠 Koleje (${liftsOpen}/${liftsTotal})
+                    </button>
+                    <button type="button" data-tab-btn="${idx}" data-tab="slopes"
+                            class="tab-btn-${idx} text-xs font-medium py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition">
+                      ⛷️ Trasy (${slopesOpen}/${slopesTotal})
+                    </button>
+                  </div>
+                ` : ''}
+
+                <div id="tab-panel-lifts-${idx}" class="${defaultTab === 'lifts' ? '' : 'hidden'} max-h-60 overflow-y-auto pr-1">
+                  ${liftsListHtml}
+                </div>
+                <div id="tab-panel-slopes-${idx}" class="${defaultTab === 'slopes' ? '' : 'hidden'} max-h-64 overflow-y-auto pr-1">
+                  ${slopesListHtml}
+                </div>
+              ` : `
+                <p class="text-xs text-slate-400 py-1">Brak szczegółowej listy — sprawdź oficjalną tabelę ośrodka.</p>
+              `}
+
+              <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex justify-end">
+                <a href="${r.url}" target="_blank" rel="noopener noreferrer"
+                   class="text-xs font-medium text-sky-400 hover:text-sky-300 transition">
+                  Oficjalna mapa i komunikaty →
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Obsługa rozwijania akordeonów
+      document.querySelectorAll('[data-resort-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = btn.getAttribute('data-resort-toggle');
+          const drawer = document.getElementById(`resort-drawer-${idx}`);
+          const chevron = document.getElementById(`chevron-${idx}`);
+          const isHidden = drawer.classList.toggle('hidden');
+          chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+      });
+
+      // Obsługa zakładek Koleje / Trasy w środku ośrodka
+      document.querySelectorAll('[data-tab-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = btn.getAttribute('data-tab-btn');
+          const target = btn.getAttribute('data-tab');
+
+          document.querySelectorAll(`.tab-btn-${idx}`).forEach(b => {
+            const active = b.getAttribute('data-tab') === target;
+            b.className = `tab-btn-${idx} text-xs font-medium py-1.5 rounded-lg transition ${
+              active ? 'bg-sky-900/70 text-sky-200' : 'text-slate-400 hover:text-slate-200'
+            }`;
+          });
+
+          const liftsPanel = document.getElementById(`tab-panel-lifts-${idx}`);
+          const slopesPanel = document.getElementById(`tab-panel-slopes-${idx}`);
+          if (liftsPanel) liftsPanel.classList.toggle('hidden', target !== 'lifts');
+          if (slopesPanel) slopesPanel.classList.toggle('hidden', target !== 'slopes');
+        });
+      });
+    }
+
+    function renderParkings() {
+      const filtered = allParkings.filter(p => {
+        if (currentParkingFilter === 'all') return true;
+        if (currentParkingFilter === 'free') return p.price_type === 'free';
+        return p.zone === currentParkingFilter;
+      });
+
+      const parkingsEl = document.getElementById('parkings-list');
+      parkingsEl.innerHTML = filtered.map(p => {
+        const isFree = p.price_type === 'free';
+        const badgeClass = isFree
+          ? 'bg-emerald-950/70 border-emerald-700/60 text-emerald-300'
+          : 'bg-slate-900 border-slate-700 text-slate-300';
+        return `
+          <a href="${p.url}" target="_blank" rel="noopener noreferrer"
+             class="flex items-center justify-between gap-3 bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-3.5 py-2.5 transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-medium text-white">${p.name}</span>
+                ${p.badge ? `<span class="text-[10px] px-1.5 py-0.5 rounded border ${badgeClass}">${p.badge}</span>` : ''}
+              </div>
+              ${p.address ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${p.address}</p>` : ''}
+            </div>
+            <span class="text-xs text-emerald-400 font-medium shrink-0">Prowadź →</span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.p-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentParkingFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.p-filter').forEach(b => {
+          const active = b.getAttribute('data-filter') === currentParkingFilter;
+          b.className = `p-filter shrink-0 text-[11px] font-medium px-3 py-1 rounded-full border transition ${
+            active
+              ? 'bg-sky-900/60 border-sky-600 text-sky-200'
+              : 'bg-slate-800/70 border-slate-700 text-slate-300'
+          }`;
+        });
+        renderParkings();
+      });
+    });
+
+    // Leniwe otwieranie mapy korków
+    const toggleMapBtn = document.getElementById('toggle-map-btn');
+    const toggleMapLabel = document.getElementById('toggle-map-label');
+    const mapWrapper = document.getElementById('traffic-map-wrapper');
+    const mapNote = document.getElementById('traffic-map-note');
+
+    if (toggleMapBtn) {
+      toggleMapBtn.addEventListener('click', () => {
+        const isHidden = mapWrapper.classList.toggle('hidden');
+        toggleMapLabel.textContent = isHidden ? 'Mapa korków' : 'Ukryj mapę';
+
+        if (!isHidden) {
+          if (!leafletMap) {
+            leafletMap = L.map('traffic-map', {
+              center: [49.714, 19.018], // Centrum – Gondola – Solisko
+              zoom: 13,
+              scrollWheelZoom: false
+            });
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+              attribution: '© OpenStreetMap, © CARTO'
+            }).addTo(leafletMap);
+
+            if (TOMTOM_KEY && TOMTOM_KEY !== 'NRNcjoGCilHDYe5nWoiQXeJd2nqVTOuU') {
+              L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative/{z}/{x}/{y}.png?key=${TOMTOM_KEY}`, {
+                opacity: 0.9
+              }).addTo(leafletMap);
+            } else if (mapNote) {
+              mapNote.textContent = 'Wklej klucz TOMTOM_KEY w index.html, aby włączyć warstwę kolorowych korków.';
+            }
+          } else {
+            setTimeout(() => leafletMap.invalidateSize(), 120);
+          }
+        }
+      });
     }
 
     async function loadData() {
@@ -225,6 +560,17 @@
         document.getElementById('season-label').textContent =
           data.season === 'summer' ? 'Tryb Lato • Szlaki i rowery' : 'Tryb Zima • Warunki na żywo';
         document.getElementById('ai-verdict').textContent = data.ai_verdict || 'Brak komunikatu.';
+
+        // Sprawdzenie świeżości danych (> 90 min)
+        if (data.updated_iso) {
+          const diffMin = (Date.now() - new Date(data.updated_iso).getTime()) / 60000;
+          if (diffMin > 90) {
+            document.getElementById('stale-alert-box').classList.remove('hidden');
+            const fDot = document.getElementById('freshness-dot');
+            fDot.classList.remove('bg-emerald-400');
+            fDot.classList.add('bg-amber-400');
+          }
+        }
 
         const alertBox = document.getElementById('wind-alert-box');
         if (data.wind_alert) {
@@ -250,7 +596,7 @@
           if (bTraffic.current_speed !== null && bTraffic.free_flow_speed !== null) {
             speedsEl.textContent = `Śr. ${bTraffic.current_speed} km/h (norma ${bTraffic.free_flow_speed} km/h)`;
           } else {
-            speedsEl.textContent = 'Sprawdź aktualne korki na mapie →';
+            speedsEl.textContent = 'Sprawdź aktualne korki na mapie';
           }
 
           if (bTraffic.url) {
@@ -291,41 +637,7 @@
           fcCard.classList.remove('hidden');
         }
 
-        const statusStyles = {
-          open: {
-            dot: 'bg-emerald-400',
-            badge: 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300'
-          },
-          partial: {
-            dot: 'bg-amber-400',
-            badge: 'bg-amber-950/60 border-amber-700/60 text-amber-300'
-          },
-          closed: {
-            dot: 'bg-rose-500',
-            badge: 'bg-rose-950/60 border-rose-700/60 text-rose-300'
-          },
-          unknown: {
-            dot: 'bg-slate-500',
-            badge: 'bg-slate-800 border-slate-700 text-slate-200'
-          }
-        };
-
-        const resortsEl = document.getElementById('resorts-list');
-        resortsEl.innerHTML = (data.resorts || []).map(r => {
-          const style = statusStyles[r.status] || statusStyles.unknown;
-          return `
-            <a href="${r.url}" target="_blank" rel="noopener noreferrer"
-               class="flex items-center justify-between border-b border-slate-800/80 pb-2.5 last:border-0 last:pb-0 hover:opacity-80 transition">
-              <span class="flex items-center gap-2 text-slate-200 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full ${style.dot}"></span>
-                ${r.name}
-              </span>
-              <span class="text-xs px-2.5 py-1 rounded-full border font-medium whitespace-nowrap ${style.badge}">
-                ${r.note} →
-              </span>
-            </a>
-          `;
-        }).join('');
+        renderResorts(data.resorts || []);
 
         const trafficEl = document.getElementById('traffic-list');
         trafficEl.innerHTML = (data.traffic || []).map(t => `
@@ -336,14 +648,8 @@
           </a>
         `).join('');
 
-        const parkingsEl = document.getElementById('parkings-list');
-        parkingsEl.innerHTML = (data.parkings || []).map(p => `
-          <a href="${p.url}" target="_blank" rel="noopener noreferrer"
-             class="flex items-center justify-between bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-3.5 py-2.5 transition">
-            <span class="text-sm font-medium text-white">${p.name}</span>
-            <span class="text-xs text-emerald-400 font-medium">Prowadź →</span>
-          </a>
-        `).join('');
+        allParkings = data.parkings || [];
+        renderParkings();
       } catch (err) {
         document.getElementById('ai-verdict').textContent =
           'Nie udało się wczytać danych na żywo. Odśwież stronę za chwilę.';
@@ -358,16 +664,12 @@
       shareBtn.addEventListener('click', async () => {
         const shareData = {
           title: 'SzczyrkLive — warunki na żywo',
-          text: 'Sprawdź aktualne warunki, pogodę na Skrzycznem, status wyciągów i Skibusa w Szczyrku:',
+          text: 'Sprawdź warunki, otwarte koleje i trasy, pogodę na Skrzycznem i korek na Beskidzkiej:',
           url: window.location.href
         };
 
         if (navigator.share) {
-          try {
-            await navigator.share(shareData);
-          } catch (err) {
-            // użytkownik zamknął okno udostępniania
-          }
+          try { await navigator.share(shareData); } catch (err) {}
         } else {
           try {
             await navigator.clipboard.writeText(window.location.href);
@@ -384,26 +686,6 @@
     updateClock();
     setInterval(updateClock, 1000);
     loadData();
-        const TOMTOM_KEY = 'NRNcjoGCilHDYe5nWoiQXeJd2nqVTOuU';
-
-    const map = L.map('traffic-map', {
-      center: [49.714, 19.018], // Centrum – Gondola – Solisko (DW942)
-      zoom: 13,
-      scrollWheelZoom: false
-    });
-
-    // Ciemna mapa bazowa pasująca do SzczyrkLive
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '© OpenStreetMap, © CARTO'
-    }).addTo(map);
-
-    // Warstwa natężenia ruchu z TomTom
-    if (TOMTOM_KEY && TOMTOM_KEY !== 'NRNcjoGCilHDYe5nWoiQXeJd2nqVTOuU') {
-      L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative/{z}/{x}/{y}.png?key=${TOMTOM_KEY}`, {
-        opacity: 0.9
-      }).addTo(map);
-    }
-
   </script>
 </body>
 </html>
