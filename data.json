@@ -1,8 +1,8 @@
 {
-  "updated_at": "04:47",
+  "updated_at": "05:50",
   "season": "winter",
   "wind_alert": null,
-  "ai_verdict": "Na Skrzycznem -4°C (porywy do 39 km/h), w centrum 2°C.",
+  "ai_verdict": "Na Skrzycznem -4°C (porywy do 36 km/h), w centrum 1°C.",
   "beskidzka_traffic": {
     "status": "unknown",
     "label": "Sprawdź mapę",
@@ -11,10 +11,10 @@
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
-    "temp": 2,
+    "temp": 1,
     "feels": -3,
-    "wind": 15,
-    "gusts": 37,
+    "wind": 12,
+    "gusts": 34,
     "desc": "pochmurno",
     "temp_min": 1,
     "snow_24h": 1.2
@@ -22,8 +22,8 @@
   "weather_summit": {
     "temp": -4,
     "feels": -9,
-    "wind": 14,
-    "gusts": 39,
+    "wind": 13,
+    "gusts": 36,
     "desc": "pochmurno",
     "temp_min": -4,
     "snow_24h": 1.2
@@ -43,8 +43,8 @@
     },
     {
       "name": "Beskid Sport Arena",
-      "status": "unknown",
-      "note": "Sprawdź trasy",
+      "status": "partial",
+      "note": "Czynne 2/3 tras",
       "url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie"
     }
   ],
