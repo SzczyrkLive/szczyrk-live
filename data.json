@@ -1,13 +1,13 @@
 {
-  "updated_at": "16:15",
-  "updated_iso": "2027-01-01T16:15:43.298248+01:00",
+  "updated_at": "17:12",
+  "updated_iso": "2027-01-01T17:12:13.939597+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 56 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -3°C (porywy do 56 km/h), w centrum 2°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 57 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -4°C (porywy do 57 km/h), w centrum 2°C.",
   "beskidzka_traffic": {
     "status": "partial",
     "label": "Utrudnienia",
-    "current_speed": 24,
+    "current_speed": 29,
     "free_flow_speed": 49,
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
@@ -15,44 +15,44 @@
     "temp": 2,
     "feels": -4,
     "wind": 23,
-    "gusts": 53,
+    "gusts": 56,
     "desc": "bezchmurnie",
     "temp_min": 1
   },
   "weather_summit": {
-    "temp": -3,
+    "temp": -4,
     "feels": -9,
-    "wind": 22,
-    "gusts": 56,
-    "desc": "pogodnie",
+    "wind": 21,
+    "gusts": 57,
+    "desc": "bezchmurnie",
     "temp_min": -5
   },
   "summit_forecast": [
     {
-      "time": "17:00",
+      "time": "18:00",
       "temp": -4,
-      "gusts": 57,
+      "gusts": 55,
       "icon": "☀️",
       "desc": "bezchmurnie"
     },
     {
-      "time": "19:00",
+      "time": "20:00",
       "temp": -4,
-      "gusts": 67,
-      "icon": "☀️",
-      "desc": "bezchmurnie"
+      "gusts": 69,
+      "icon": "⛅",
+      "desc": "częściowe zachmurzenie"
     },
     {
-      "time": "21:00",
-      "temp": -4,
-      "gusts": 76,
+      "time": "22:00",
+      "temp": -3,
+      "gusts": 94,
       "icon": "☁️",
       "desc": "pochmurno"
     },
     {
-      "time": "23:00",
-      "temp": -3,
-      "gusts": 103,
+      "time": "00:00",
+      "temp": -2,
+      "gusts": 108,
       "icon": "☁️",
       "desc": "pochmurno"
     }
