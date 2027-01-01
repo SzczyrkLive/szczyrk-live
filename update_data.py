@@ -12,6 +12,7 @@ LOCATIONS = {
 }
 
 API_SMR_LIFTS = "https://laravel.szczyrkowski.pl/api/szczyrkowski/lanovky?lang=pl&"
+API_SMR_SLOPES = "https://laravel.szczyrkowski.pl/api/szczyrkowski/snehove-zjazdovky?lang=pl&"
 API_COS_BERG = "https://api.skiportal.bergregions.pl/api/external/v1/widgets/698c54452b67471c2b70c9f2"
 URL_BSA = "https://beskidsportarena.pl/szczyrk-trasy-narciarskie"
 
@@ -24,10 +25,15 @@ HEADERS = {
 }
 
 
-def fetch_url(url, timeout=12):
+def fetch_url(url, timeout=14):
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="ignore")
+
+
+def clean_html_text(fragment):
+    text = re.sub(r"<[^>]+>", " ", fragment)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def fetch_weather(lat, lon):
@@ -124,7 +130,6 @@ def weather_code_to_icon(code):
 
 
 def extract_next_hours(weather_data, now_pl, offsets=(1, 3, 5, 7)):
-    """Wyciąga prognozę na wybrane najbliższe godziny względem aktualnego czasu."""
     hourly = weather_data.get("hourly", {})
     times = hourly.get("time", [])
     temps = hourly.get("temperature_2m", [])
@@ -154,29 +159,85 @@ def extract_next_hours(weather_data, now_pl, offsets=(1, 3, 5, 7)):
     return result
 
 
-def status_from_counts(opened, total, label="wyciągów"):
+def compute_overall_status(lifts_open, lifts_total, slopes_open, slopes_total):
+    total = lifts_total + slopes_total
+    opened = lifts_open + slopes_open
     if total == 0:
-        return "unknown", "Sprawdź trasy"
+        return "unknown"
     if opened == 0:
-        return "closed", "Zamknięte"
-    if opened < total:
-        return "partial", f"Czynne {opened}/{total} {label}"
-    return "open", f"Otwarte {opened}/{total} {label}"
+        return "closed"
+    if opened == total:
+        return "open"
+    return "partial"
 
 
-def parse_smr():
-    """Pobiera oficjalną tabelę wyciągów SMR (bez wyciągów COS)."""
-    smr_res = {
-        "name": "Szczyrk Mountain Resort",
-        "status": "unknown",
-        "note": "Sprawdź trasy",
-        "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje",
-    }
+def build_resort_note(lifts_open, lifts_total, slopes_open, slopes_total):
+    parts = []
+    if lifts_total > 0:
+        parts.append(f"{lifts_open}/{lifts_total} kolei")
+    if slopes_total > 0:
+        parts.append(f"{slopes_open}/{slopes_total} tras")
+    if not parts:
+        return "Sprawdź trasy"
+    if lifts_open == 0 and slopes_open == 0:
+        return "Zamknięte"
+    return " • ".join(parts)
+
+
+def parse_smr_full():
+    """
+    Pobiera szczegółowe dane SMR (koleje + trasy) z oficjalnych endpointów.
+    Zwraca (smr_dict, cos_lifts_fallback) — bo tabela lanovky zawiera też B3/B4/B6 COS.
+    """
+    smr_lifts = []
+    cos_lifts_fallback = []
+    smr_slopes = []
+
+    # 1. Koleje linowe (lanovky)
     try:
         html = fetch_url(API_SMR_LIFTS)
         rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S | re.I)
+        for row in rows:
+            row_low = row.lower()
+            is_open = bool(re.search(r'alt=["\']czynne["\']', row_low))
+            is_closed = bool(re.search(r'alt=["\']nieczynne["\']', row_low))
+            if not (is_open or is_closed):
+                continue
 
-        smr_open = smr_total = 0
+            lift_type = ""
+            for t_name in ("Gondola", "Kanapa", "Orczyk", "Taśma"):
+                if re.search(rf'alt=["\']{t_name.lower()}["\']', row_low):
+                    lift_type = t_name
+                    break
+
+            tds = re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.S | re.I)
+            texts = [clean_html_text(td) for td in tds]
+            name_parts = []
+            for txt in texts:
+                if not txt:
+                    continue
+                # Zatrzymujemy się na pierwszej czystej liczbie (długość w metrach, np. 1434)
+                if re.match(r"^\d+$", txt):
+                    break
+                name_parts.append(txt)
+
+            lift_name = " ".join(name_parts).strip() or "Wyciąg"
+            item = {
+                "name": lift_name,
+                "open": is_open,
+                "type": lift_type,
+            }
+            if "cos" in row_low:
+                cos_lifts_fallback.append(item)
+            else:
+                smr_lifts.append(item)
+    except Exception as e:
+        print(f"[SMR API] Błąd pobierania kolei: {e}")
+
+    # 2. Trasy narciarskie (snehove-zjazdovky)
+    try:
+        html = fetch_url(API_SMR_SLOPES)
+        rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S | re.I)
         for row in rows:
             row_low = row.lower()
             is_open = bool(re.search(r'alt=["\']czynne["\']', row_low))
@@ -185,116 +246,280 @@ def parse_smr():
                 continue
             if "cos" in row_low:
                 continue
-            smr_total += 1
-            if is_open:
-                smr_open += 1
 
-        print(f"[API] SMR koleje: {smr_open}/{smr_total}")
-        st, note = status_from_counts(smr_open, smr_total, "kolei")
-        smr_res.update({"status": st, "note": note})
+            diff = "blue"
+            if re.search(r'alt=["\']umiarkowana["\']', row_low):
+                diff = "red"
+            elif re.search(r'alt=["\']trudna["\']', row_low):
+                diff = "black"
+
+            night = "wieczorna" in row_low
+
+            tds = re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.S | re.I)
+            texts = [clean_html_text(td) for td in tds]
+
+            # Znajdź nazwę trasy (pierwsza komórka z literami >= 3 znaki) i numer tuż przed nią
+            name_idx = None
+            for i, txt in enumerate(texts):
+                if len(re.findall(r"[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]", txt)) >= 3:
+                    name_idx = i
+                    break
+
+            if name_idx is None:
+                continue
+
+            slope_num = ""
+            if name_idx > 0 and re.match(r"^\d+[a-z]?$", texts[name_idx - 1], flags=re.I):
+                slope_num = texts[name_idx - 1]
+
+            slope_name = f"{slope_num} {texts[name_idx]}".strip()
+
+            # Pierwsza czysta liczba po nazwie to pokrywa śnieżna w cm
+            snow_cm = None
+            for txt in texts[name_idx + 1:]:
+                if re.match(r"^\d{1,3}$", txt):
+                    snow_cm = int(txt)
+                    break
+
+            smr_slopes.append({
+                "name": slope_name,
+                "open": is_open,
+                "difficulty": diff,
+                "snow_cm": snow_cm,
+                "night": night,
+            })
     except Exception as e:
-        print(f"[API] Błąd pobierania SMR: {e}")
+        print(f"[SMR API] Błąd pobierania tras: {e}")
 
-    return smr_res
+    lifts_open = sum(1 for x in smr_lifts if x["open"])
+    lifts_total = len(smr_lifts)
+    slopes_open = sum(1 for x in smr_slopes if x["open"])
+    slopes_total = len(smr_slopes)
+    snow_vals = [s["snow_cm"] for s in smr_slopes if s["snow_cm"] and s["snow_cm"] > 0]
+    max_snow = max(snow_vals) if snow_vals else None
 
+    print(f"[SMR API] Koleje: {lifts_open}/{lifts_total}, Trasy: {slopes_open}/{slopes_total}")
 
-def parse_cos_berg():
-    """Pobiera dokładny status COS Skrzyczne bezpośrednio z API BERG."""
-    cos_res = {
-        "name": "COS Skrzyczne",
-        "status": "unknown",
-        "note": "Sprawdź trasy",
-        "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki",
+    smr_res = {
+        "id": "smr",
+        "name": "Szczyrk Mountain Resort",
+        "status": compute_overall_status(lifts_open, lifts_total, slopes_open, slopes_total),
+        "note": build_resort_note(lifts_open, lifts_total, slopes_open, slopes_total),
+        "lifts_open": lifts_open,
+        "lifts_total": lifts_total,
+        "slopes_open": slopes_open,
+        "slopes_total": slopes_total,
+        "max_snow_cm": max_snow,
+        "lifts": smr_lifts,
+        "slopes": smr_slopes,
+        "url": "https://www.szczyrkowski.pl/resort/mapa-trasy-i-koleje",
     }
+    return smr_res, cos_lifts_fallback
+
+
+def parse_cos_berg_full(cos_lifts_fallback):
+    """Pobiera koleje i trasy COS Skrzyczne z API BERG (z fallbackiem kolei z tabeli SMR)."""
+    cos_lifts = []
+    cos_slopes = []
+    max_snow = None
+
     try:
         raw = fetch_url(API_COS_BERG)
         data = json.loads(raw)
 
-        # Liczymy trasy COS (numery 21–27) z tablicy "runs"
-        runs = data.get("runs") or []
-        cos_runs = [
-            r for r in runs
-            if re.match(r"^\s*(21|22|23|25|26|27)\b", str(r.get("name", "")))
-        ]
-        if cos_runs:
-            opened = sum(1 for r in cos_runs if str(r.get("state", "")).upper() == "OPEN")
-            total = len(cos_runs)
-            print(f"[BERG API] COS trasy (21-27): {opened}/{total}")
-            st, note = status_from_counts(opened, total, "tras")
-            cos_res.update({"status": st, "note": note})
-            return cos_res
+        # Pokrywa śnieżna z sekcji weather jeśli dostępna
+        w_max = (data.get("weather") or {}).get("maxSnowCoverThickness")
+        if isinstance(w_max, (int, float)) and w_max > 0:
+            max_snow = int(w_max)
 
-        # Fallback: tablica wyciągów
-        lifts = data.get("lifts") or data.get("skiLifts") or []
-        if lifts:
-            opened = sum(
-                1 for l in lifts
-                if str(l.get("status", "")).upper() in ("OPEN", "ACTIVE", "WORKING")
-            )
-            total = len(lifts)
-            print(f"[BERG API] COS wyciągi: {opened}/{total}")
-            st, note = status_from_counts(opened, total, "wyciągów")
-            cos_res.update({"status": st, "note": note})
-            return cos_res
+        # 1. Trasy COS (numery 21–27)
+        diff_map = {"BLUE": "blue", "RED": "red", "BLACK": "black", "GREEN": "green"}
+        for r in (data.get("runs") or []):
+            name = str(r.get("name", "")).strip()
+            if not re.match(r"^\s*(21|22|23|25|26|27)\b", name):
+                continue
+            is_open = str(r.get("state", "")).upper() == "OPEN"
+            snow = r.get("snowCoverThickness")
+            snow_cm = int(snow) if isinstance(snow, (int, float)) and snow >= 0 else None
+            cos_slopes.append({
+                "name": name,
+                "open": is_open,
+                "difficulty": diff_map.get(str(r.get("category", "")).upper(), "blue"),
+                "snow_cm": snow_cm,
+                "night": bool(r.get("artificialLight")),
+            })
 
-        print("[BERG API] Brak dopasowanych tras/wyciągów w JSON.")
+        # 2. Wyciągi COS z BERG API (odfiltrowujemy SMR i zjeżdżalnię grawitacyjną)
+        raw_lifts = data.get("lifts") or data.get("skiLifts") or []
+        for l in raw_lifts:
+            name = str(l.get("name", "")).strip()
+            name_low = name.lower()
+            if "zjeżdżalnia" in name_low or "gondola" in name_low or "hala skrzyczeńska" in name_low:
+                continue
+            if not re.search(r"\b(b3|b4|b6|c\s*10|c\s*11|c\s*12|jaworzyna|skrzyczne|doliny)\b", name_low):
+                continue
+
+            st = str(l.get("status", "")).upper()
+            is_open = st in ("OPEN", "OPENED", "ACTIVE", "WORKING", "CLOSING_SOON") or l.get("open") is True
+
+            ltype = ""
+            raw_type = str(l.get("liftType", "")).lower()
+            if "chair" in raw_type or "kolej" in name_low:
+                ltype = "Kanapa"
+            elif "t_bar" in raw_type or "orczyk" in name_low or "talerzyk" in name_low:
+                ltype = "Orczyk"
+            elif "belt" in raw_type or "taśma" in name_low:
+                ltype = "Taśma"
+
+            cos_lifts.append({
+                "name": name,
+                "open": is_open,
+                "type": ltype,
+            })
     except Exception as e:
         print(f"[BERG API] Błąd pobierania COS: {e}")
 
-    return cos_res
+    # Fallback: jeśli BERG nie zwrócił wyciągów, bierzemy B3/B4/B6 z API SMR
+    if not cos_lifts and cos_lifts_fallback:
+        cos_lifts = cos_lifts_fallback
 
+    if not max_snow:
+        snow_vals = [s["snow_cm"] for s in cos_slopes if s["snow_cm"] and s["snow_cm"] > 0]
+        max_snow = max(snow_vals) if snow_vals else None
 
-def parse_bsa():
-    """Sprawdza tabelę tras na stronie Beskid Sport Arena."""
-    bsa_res = {
-        "name": "Beskid Sport Arena",
-        "status": "unknown",
-        "note": "Sprawdź trasy",
-        "url": URL_BSA,
+    lifts_open = sum(1 for x in cos_lifts if x["open"])
+    lifts_total = len(cos_lifts)
+    slopes_open = sum(1 for x in cos_slopes if x["open"])
+    slopes_total = len(cos_slopes)
+
+    print(f"[BERG API] COS Koleje: {lifts_open}/{lifts_total}, Trasy: {slopes_open}/{slopes_total}")
+
+    return {
+        "id": "cos",
+        "name": "COS Skrzyczne",
+        "status": compute_overall_status(lifts_open, lifts_total, slopes_open, slopes_total),
+        "note": build_resort_note(lifts_open, lifts_total, slopes_open, slopes_total),
+        "lifts_open": lifts_open,
+        "lifts_total": lifts_total,
+        "slopes_open": slopes_open,
+        "slopes_total": slopes_total,
+        "max_snow_cm": max_snow,
+        "lifts": cos_lifts,
+        "slopes": cos_slopes,
+        "url": "https://skrzyczne.cos.pl/warunki-i-mapy/warunki",
     }
-    try:
-        html = fetch_url(URL_BSA).lower()
-        cells = re.findall(r"<td[^>]*>(.*?)</td>", html, flags=re.S)
-        open_trails = 0
-        closed_trails = 0
-        for cell in cells:
-            clean = re.sub(r"<[^>]+>", " ", cell).strip()
-            if clean == "otwarta":
-                open_trails += 1
-            elif clean == "zamknięta":
-                closed_trails += 1
 
-        if open_trails == 0 and closed_trails == 0:
-            text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
-            text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
-            text = re.sub(r"<[^>]+>", " ", text)
-            text = re.sub(r"\s+", " ", text)
-            closed_trails = len(re.findall(r"\bzamknięta\b", text))
-            open_trails = len(re.findall(r"\botwarta\b", text))
-            if "trasa otwarta/o" in text and open_trails > 0:
-                open_trails -= 1
-            if "trasa zamknięta/z" in text and closed_trails > 0:
-                closed_trails -= 1
+
+def parse_bsa_full():
+    """Sprawdza tabelę tras na stronie Beskid Sport Arena i wyciąga pojedyncze wiersze."""
+    bsa_slopes = []
+    open_trails = 0
+    closed_trails = 0
+
+    try:
+        html = fetch_url(URL_BSA)
+        rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S | re.I)
+
+        for row in rows:
+            tds = re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.S | re.I)
+            if not tds:
+                continue
+            cells = [clean_html_text(td) for td in tds]
+            cells_low = [c.lower() for c in cells]
+
+            is_open = any(c == "otwarta" for c in cells_low)
+            is_closed = any(c == "zamknięta" for c in cells_low)
+            if not (is_open or is_closed):
+                continue
+
+            # Zbuduj nazwę trasy z pierwszych sensownych komórek (pomijając status)
+            name_parts = []
+            for c in cells:
+                cl = c.lower()
+                if not c or cl in ("otwarta", "zamknięta", "o", "z"):
+                    continue
+                if re.match(r"^\d+\s*m$", cl):
+                    break
+                name_parts.append(c)
+                if len(name_parts) >= 2:
+                    break
+
+            slope_name = " — ".join(name_parts).strip() or f"Trasa {len(bsa_slopes) + 1}"
+            row_low = row.lower()
+            diff = "blue"
+            if "czerwona" in row_low or "red" in row_low:
+                diff = "red"
+            elif "czarna" in row_low or "black" in row_low:
+                diff = "black"
+            elif "zielona" in row_low or "green" in row_low:
+                diff = "green"
+
+            bsa_slopes.append({
+                "name": slope_name,
+                "open": is_open,
+                "difficulty": diff,
+                "snow_cm": None,
+                "night": "oświetlona" in row_low or "wieczorn" in row_low,
+            })
+
+        if bsa_slopes:
+            open_trails = sum(1 for s in bsa_slopes if s["open"])
+            closed_trails = len(bsa_slopes) - open_trails
+        else:
+            # Niezawodny fallback z poprzedniej wersji
+            html_low = html.lower()
+            cells = re.findall(r"<td[^>]*>(.*?)</td>", html_low, flags=re.S)
+            for cell in cells:
+                clean = clean_html_text(cell)
+                if clean == "otwarta":
+                    open_trails += 1
+                elif clean == "zamknięta":
+                    closed_trails += 1
 
         total = open_trails + closed_trails
         print(f"[SCRAPE] BSA trasy: {open_trails}/{total}")
-        st, note = status_from_counts(open_trails, total, "tras")
-        bsa_res.update({"status": st, "note": note})
     except Exception as e:
         print(f"[SCRAPE] Błąd pobierania BSA: {e}")
+        total = 0
 
-    return bsa_res
+    return {
+        "id": "bsa",
+        "name": "Beskid Sport Arena",
+        "status": compute_overall_status(0, 0, open_trails, total),
+        "note": build_resort_note(0, 0, open_trails, total),
+        "lifts_open": 0,
+        "lifts_total": 0,
+        "slopes_open": open_trails,
+        "slopes_total": total,
+        "max_snow_cm": None,
+        "lifts": [],
+        "slopes": bsa_slopes,
+        "url": URL_BSA,
+    }
 
 
-def generate_ai_verdict(center, summit, resorts, now_pl):
+def generate_ai_verdict(center, summit, resorts, beskidzka_traffic, now_pl):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         return "Brak klucza API — sprawdź parametry pogody i komunikaty ośrodków poniżej."
 
-    resorts_summary = "\n".join(
-        f"- {r['name']}: {r['note']} (status: {r['status']})"
-        for r in resorts
-    )
+    resorts_lines = []
+    for r in resorts:
+        parts = []
+        if r["lifts_total"] > 0:
+            parts.append(f"koleje {r['lifts_open']}/{r['lifts_total']}")
+        if r["slopes_total"] > 0:
+            parts.append(f"trasy {r['slopes_open']}/{r['slopes_total']}")
+        detail = ", ".join(parts) if parts else r["note"]
+        resorts_lines.append(f"- {r['name']}: {detail}")
+    resorts_summary = "\n".join(resorts_lines)
+
+    traffic_line = "brak danych"
+    if beskidzka_traffic.get("current_speed") is not None:
+        traffic_line = (
+            f"{beskidzka_traffic['label']} "
+            f"(śr. {beskidzka_traffic['current_speed']} km/h przy normie {beskidzka_traffic['free_flow_speed']} km/h)"
+        )
 
     prompt = f"""
 Jesteś lokalnym przewodnikiem i koordynatorem narciarskim w Szczyrku.
@@ -305,21 +530,23 @@ Dane pogodowe:
 - Skrzyczne (1257 m): temp {summit['temp']}°C (odczuwalna {summit['feels']}°C), {summit['desc']}, wiatr {summit['wind']} km/h, porywy do {summit['gusts']} km/h.
 - Prognoza 24h na górze: min. temp {summit['temp_min']}°C.
 
+Ruch na ul. Beskidzkiej (DW942): {traffic_line}.
+
 Status ośrodków narciarskich:
 {resorts_summary}
 
 Napisz MAKSYMALNIE 2 krótkie, konkretne zdania po polsku dla narciarza sprawdzającego warunki na telefonie.
 Zasady:
 - Zero przywitań typu "Cześć" czy "Dzień dobry".
-- W pierwszym zdaniu wskaż kluczowy warunek pogodowy (np. silny wiatr/porywy powyżej 40 km/h, mróz, mgłę lub opad) oraz realny stan ośrodków (co jest otwarte lub zamknięte).
-- W drugim zdaniu daj jedną praktyczną radę (np. czy warto jechać, jak się ubrać albo na który ośrodek zwrócić uwagę).
+- W pierwszym zdaniu wskaż największe ryzyko lub kluczowy warunek (wiatr na szczycie >40 km/h, korek na Beskidzkiej, mróz/mgła) oraz realny stan otwarcia ośrodków.
+- W drugim zdaniu podaj jedną konkretną, praktyczną radę (np. jak się ubrać, który parking/ośrodek wybrać albo na co uważać).
 - Opieraj się wyłącznie na powyższych danych, nic nie zmyślaj.
 """.strip()
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 140}
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 150}
     }).encode("utf-8")
 
     req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
@@ -368,14 +595,16 @@ def main():
         )
 
     beskidzka_traffic = fetch_beskidzka_traffic()
-    smr_res = parse_smr()
-    cos_res = parse_cos_berg()
-    bsa_res = parse_bsa()
+    smr_res, cos_lifts_fallback = parse_smr_full()
+    cos_res = parse_cos_berg_full(cos_lifts_fallback)
+    bsa_res = parse_bsa_full()
     resorts = [smr_res, cos_res, bsa_res]
-    ai_verdict = generate_ai_verdict(center, summit, resorts, now_pl)
+
+    ai_verdict = generate_ai_verdict(center, summit, resorts, beskidzka_traffic, now_pl)
 
     output = {
         "updated_at": now_pl.strftime("%H:%M"),
+        "updated_iso": now_pl.isoformat(),
         "season": "winter",
         "wind_alert": wind_alert,
         "ai_verdict": ai_verdict,
@@ -403,19 +632,60 @@ def main():
         ],
         "parkings": [
             {
-                "name": "Parking pod Gondolą",
-                "url": "https://maps.google.com/?q=Szczyrk+Gondola+Parking",
-                "status": "Otwarty"
+                "name": "Centrum Przesiadkowe Skalite",
+                "address": "ul. Kampingowa 5 • start darmowego Skibusa",
+                "price_type": "free",
+                "zone": "free",
+                "badge": "Bezpłatny",
+                "url": "https://www.google.com/maps/search/?api=1&query=Centrum+Przesiadkowe+Skalite+Szczyrk"
             },
             {
-                "name": "Parking Solisko",
-                "url": "https://maps.google.com/?q=Szczyrk+Solisko+Parking",
-                "status": "Otwarty"
+                "name": "SMR P1 / P2 — Gondola",
+                "address": "ul. Salmopolska 53B • darmowy 17–22 • EV 60 kW",
+                "price_type": "paid",
+                "zone": "smr",
+                "badge": "Płatny (dzień)",
+                "url": "https://www.google.com/maps/search/?api=1&query=Szczyrk+Gondola+Parking+Salmopolska+53B"
             },
             {
-                "name": "Parking Salmopol / Biały Krzyż",
-                "url": "https://maps.google.com/?q=Przelecz+Salmopolska+Bialy+Krzyz+Parking",
-                "status": "Otwarty"
+                "name": "SMR P3 — Czyrna",
+                "address": "ul. Narciarska 10 • blisko tras z Czyrnej",
+                "price_type": "paid",
+                "zone": "smr",
+                "badge": "Płatny",
+                "url": "https://www.google.com/maps/search/?api=1&query=Parking+P3+Czyrna+Narciarska+10+Szczyrk"
+            },
+            {
+                "name": "SMR P5 — Solisko",
+                "address": "ul. Salmopolska 117 • przy kanapach B1/B2",
+                "price_type": "paid",
+                "zone": "smr",
+                "badge": "Płatny",
+                "url": "https://www.google.com/maps/search/?api=1&query=Szczyrk+Solisko+Parking+Salmopolska+117"
+            },
+            {
+                "name": "COS Skrzyczne (Dolna stacja B3)",
+                "address": "ul. Myśliwska 45 / Dębowa • parkingi prywatne",
+                "price_type": "paid",
+                "zone": "cos_bsa",
+                "badge": "Płatne",
+                "url": "https://www.google.com/maps/search/?api=1&query=Kolej+Linowa+Skrzyczne+Mysliwska+45+Szczyrk"
+            },
+            {
+                "name": "Beskid Sport Arena (Biła)",
+                "address": "ul. Grzybowa 1 • 5 placów (~400 miejsc)",
+                "price_type": "free",
+                "zone": "cos_bsa",
+                "badge": "Bezpłatny",
+                "url": "https://www.google.com/maps/search/?api=1&query=Beskid+Sport+Arena+Szczyrk+Parking"
+            },
+            {
+                "name": "Przełęcz Salmopolska / Biały Krzyż",
+                "address": "DW942 • Biały Krzyż i szlaki na Malinowską",
+                "price_type": "paid",
+                "zone": "cos_bsa",
+                "badge": "Mieszany",
+                "url": "https://www.google.com/maps/search/?api=1&query=Przelecz+Salmopolska+Bialy+Krzyz+Parking"
             }
         ]
     }
