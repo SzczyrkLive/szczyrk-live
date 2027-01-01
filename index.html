@@ -239,6 +239,29 @@
           document.getElementById('summit-snow').textContent =
             data.weather_summit.snow_24h !== undefined ? `${data.weather_summit.snow_24h} cm` : '-- cm';
         }
+        const bTraffic = data.beskidzka_traffic;
+        if (bTraffic) {
+          const bStyles = {
+            open: 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300',
+            partial: 'bg-amber-950/60 border-amber-700/60 text-amber-300',
+            closed: 'bg-rose-950/60 border-rose-700/60 text-rose-300',
+            unknown: 'bg-slate-800 border-slate-700 text-slate-300'
+          };
+          const badge = document.getElementById('beskidzka-badge');
+          badge.textContent = bTraffic.label || 'Sprawdź mapę';
+          badge.className = `text-xs px-2.5 py-1 rounded-full border font-medium whitespace-nowrap ${bStyles[bTraffic.status] || bStyles.unknown}`;
+
+          const speedsEl = document.getElementById('beskidzka-speeds');
+          if (bTraffic.current_speed !== null && bTraffic.free_flow_speed !== null) {
+            speedsEl.textContent = `Śr. ${bTraffic.current_speed} km/h (norma ${bTraffic.free_flow_speed} km/h)`;
+          } else {
+            speedsEl.textContent = 'Sprawdź aktualne korki na mapie →';
+          }
+
+          if (bTraffic.url) {
+            document.getElementById('beskidzka-link').href = bTraffic.url;
+          }
+        }
 
         const statusStyles = {
           open: {
