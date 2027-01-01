@@ -42,7 +42,7 @@
     </div>
 
     <!-- Werdykt AI -->
-    <section class="bg-gradient-to-br from-sky-900/60 to-slate-900 border border-sky-700/50 rounded-2xl p-4 mb-5 shadow-lg">
+    <section class="bg-gradient-to-br from-sky-900/60 to-slate-900 border border-sky-700/50 rounded-2xl p-4 mb-4 shadow-lg">
       <div class="flex items-center gap-2 mb-1.5">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">Werdykt AI</span>
       </div>
@@ -51,8 +51,24 @@
       </p>
     </section>
 
+    <!-- Ruch na ul. Beskidzkiej (DW942) -->
+    <section id="beskidzka-card" class="mb-4">
+      <a id="beskidzka-link" href="https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/" target="_blank" rel="noopener noreferrer"
+         class="flex items-center justify-between bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl px-4 py-3 transition">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400">Ruch • ul. Beskidzka (DW942)</p>
+          <p class="text-sm font-semibold text-white mt-0.5" id="beskidzka-speeds">Ładowanie danych ruchu...</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="beskidzka-badge" class="text-xs px-2.5 py-1 rounded-full border font-medium whitespace-nowrap bg-slate-800 border-slate-700 text-slate-300">
+            --
+          </span>
+        </div>
+      </a>
+    </section>
+
     <!-- Pogoda: Góra vs Dół -->
-    <section class="grid grid-cols-2 gap-3 mb-5">
+    <section class="grid grid-cols-2 gap-3 mb-3">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
         <p class="text-xs text-slate-400 mb-1">Centrum (470 m)</p>
         <div class="text-3xl font-bold text-white" id="center-temp">--°C</div>
@@ -71,27 +87,16 @@
         <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
           Odczuwalna: <span id="summit-feels" class="text-slate-200">--°C</span><br>
           Porywy: <span id="summit-gusts" class="text-amber-300 font-medium">-- km/h</span><br>
-          Śnieg 24h: <span id="summit-snow" class="text-sky-300 font-medium">-- cm</span>
+          Min. 24h: <span id="summit-min" class="text-slate-200">--°C</span>
         </p>
       </div>
     </section>
-    
-        <!-- Ruch na ul. Beskidzkiej (DW942) -->
-    <section id="beskidzka-card" class="mb-4">
-      <a id="beskidzka-link" href="https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/" target="_blank" rel="noopener noreferrer"
-         class="flex items-center justify-between bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl px-4 py-3 transition">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider text-slate-400">Ruch • ul. Beskidzka (DW942)</p>
-          <p class="text-sm font-semibold text-white mt-0.5" id="beskidzka-speeds">Ładowanie danych ruchu...</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="beskidzka-badge" class="text-xs px-2.5 py-1 rounded-full border font-medium whitespace-nowrap bg-slate-800 border-slate-700 text-slate-300">
-            --
-          </span>
-        </div>
-      </a>
-    </section>
 
+    <!-- Prognoza godzinowa na Skrzycznem -->
+    <section id="summit-forecast-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 mb-5 hidden">
+      <p class="text-[11px] uppercase tracking-wider text-slate-400 mb-2.5">Skrzyczne • Najbliższe godziny</p>
+      <div id="summit-forecast-list" class="grid grid-cols-4 gap-2 text-center"></div>
+    </section>
 
     <!-- Ośrodki / Statusy tras -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
@@ -161,7 +166,6 @@
         Zadzwoń: 985
       </a>
     </section>
-    
 
     <!-- Miejsce na przyszłych partnerów -->
     <section class="bg-slate-900/60 border border-dashed border-slate-700 rounded-2xl p-4 mb-5 text-center">
@@ -171,7 +175,7 @@
         Dodaj swoje miejsce na stronie →
       </a>
     </section>
-    
+
     <!-- Przycisk Udostępnij -->
     <section class="mb-5 text-center">
       <button id="share-btn" type="button"
@@ -180,6 +184,7 @@
         <span id="share-btn-text">Udostępnij SzczyrkLive znajomym</span>
       </button>
     </section>
+
     <!-- Wskazówka PWA -->
     <p class="text-center text-[11px] text-slate-400 mb-5">
       💡 Tip: Kliknij „Udostępnij → Dodaj do ekranu początkowego”, aby mieć SzczyrkLive jako ikonę aplikacji.
@@ -222,23 +227,6 @@
           alertBox.classList.add('hidden');
         }
 
-        if (data.weather_center) {
-          document.getElementById('center-temp').textContent = `${data.weather_center.temp}°C`;
-          document.getElementById('center-desc').textContent = data.weather_center.desc;
-          document.getElementById('center-feels').textContent = `${data.weather_center.feels}°C`;
-          document.getElementById('center-wind').textContent = `${data.weather_center.wind} km/h`;
-          document.getElementById('center-min').textContent =
-            data.weather_center.temp_min !== undefined ? `${data.weather_center.temp_min}°C` : '--°C';
-        }
-
-        if (data.weather_summit) {
-          document.getElementById('summit-temp').textContent = `${data.weather_summit.temp}°C`;
-          document.getElementById('summit-desc').textContent = data.weather_summit.desc;
-          document.getElementById('summit-feels').textContent = `${data.weather_summit.feels}°C`;
-          document.getElementById('summit-gusts').textContent = `${data.weather_summit.gusts} km/h`;
-          document.getElementById('summit-snow').textContent =
-            data.weather_summit.snow_24h !== undefined ? `${data.weather_summit.snow_24h} cm` : '-- cm';
-        }
         const bTraffic = data.beskidzka_traffic;
         if (bTraffic) {
           const bStyles = {
@@ -261,6 +249,39 @@
           if (bTraffic.url) {
             document.getElementById('beskidzka-link').href = bTraffic.url;
           }
+        }
+
+        if (data.weather_center) {
+          document.getElementById('center-temp').textContent = `${data.weather_center.temp}°C`;
+          document.getElementById('center-desc').textContent = data.weather_center.desc;
+          document.getElementById('center-feels').textContent = `${data.weather_center.feels}°C`;
+          document.getElementById('center-wind').textContent = `${data.weather_center.wind} km/h`;
+          document.getElementById('center-min').textContent =
+            data.weather_center.temp_min !== undefined ? `${data.weather_center.temp_min}°C` : '--°C';
+        }
+
+        if (data.weather_summit) {
+          document.getElementById('summit-temp').textContent = `${data.weather_summit.temp}°C`;
+          document.getElementById('summit-desc').textContent = data.weather_summit.desc;
+          document.getElementById('summit-feels').textContent = `${data.weather_summit.feels}°C`;
+          document.getElementById('summit-gusts').textContent = `${data.weather_summit.gusts} km/h`;
+          document.getElementById('summit-min').textContent =
+            data.weather_summit.temp_min !== undefined ? `${data.weather_summit.temp_min}°C` : '--°C';
+        }
+
+        const fcList = data.summit_forecast || [];
+        const fcCard = document.getElementById('summit-forecast-card');
+        const fcEl = document.getElementById('summit-forecast-list');
+        if (fcList.length > 0 && fcEl && fcCard) {
+          fcEl.innerHTML = fcList.map(h => `
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl py-2 px-1">
+              <p class="text-[10px] text-slate-400 font-mono">${h.time}</p>
+              <p class="text-base my-0.5 leading-none">${h.icon}</p>
+              <p class="text-xs font-semibold text-white">${h.temp}°C</p>
+              <p class="text-[10px] text-amber-300/90 mt-0.5">${h.gusts} km/h</p>
+            </div>
+          `).join('');
+          fcCard.classList.remove('hidden');
         }
 
         const statusStyles = {
@@ -323,9 +344,6 @@
       }
     }
 
-    updateClock();
-    setInterval(updateClock, 1000);
-    loadData();
     const shareBtn = document.getElementById('share-btn');
     const shareBtnText = document.getElementById('share-btn-text');
 
@@ -356,6 +374,9 @@
       });
     }
 
+    updateClock();
+    setInterval(updateClock, 1000);
+    loadData();
   </script>
 </body>
 </html>
