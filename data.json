@@ -1,58 +1,58 @@
 {
-  "updated_at": "20:37",
-  "updated_iso": "2027-01-01T20:37:04.920756+01:00",
+  "updated_at": "21:28",
+  "updated_iso": "2027-01-01T21:28:33.997748+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 76 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -4°C (porywy do 76 km/h), w centrum 2°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 87 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 87 km/h), w centrum 2°C.",
   "beskidzka_traffic": {
-    "status": "partial",
-    "label": "Utrudnienia",
-    "current_speed": 32,
-    "free_flow_speed": 49,
+    "status": "open",
+    "label": "Płynnie",
+    "current_speed": 40,
+    "free_flow_speed": 50,
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
     "temp": 2,
     "feels": -4,
-    "wind": 23,
-    "gusts": 53,
-    "desc": "pogodnie",
+    "wind": 28,
+    "gusts": 64,
+    "desc": "pochmurno",
     "temp_min": 1
   },
   "weather_summit": {
-    "temp": -4,
+    "temp": -3,
     "feels": -11,
-    "wind": 29,
-    "gusts": 76,
-    "desc": "częściowe zachmurzenie",
+    "wind": 34,
+    "gusts": 87,
+    "desc": "pochmurno",
     "temp_min": -5
   },
   "summit_forecast": [
     {
-      "time": "21:00",
-      "temp": -4,
-      "gusts": 82,
+      "time": "22:00",
+      "temp": -3,
+      "gusts": 101,
+      "icon": "☀️",
+      "desc": "pogodnie"
+    },
+    {
+      "time": "00:00",
+      "temp": -2,
+      "gusts": 109,
       "icon": "☁️",
       "desc": "pochmurno"
     },
     {
-      "time": "23:00",
+      "time": "02:00",
       "temp": -2,
-      "gusts": 104,
-      "icon": "☁️",
-      "desc": "pochmurno"
-    },
-    {
-      "time": "01:00",
-      "temp": -2,
-      "gusts": 94,
+      "gusts": 87,
       "icon": "❄️",
-      "desc": "lekki śnieg"
+      "desc": "śnieg"
     },
     {
-      "time": "03:00",
+      "time": "04:00",
       "temp": -2,
-      "gusts": 78,
+      "gusts": 71,
       "icon": "❄️",
       "desc": "śnieg"
     }
