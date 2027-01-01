@@ -1,21 +1,21 @@
 {
-  "updated_at": "22:59",
-  "updated_iso": "2027-01-01T22:59:40.136886+01:00",
+  "updated_at": "23:35",
+  "updated_iso": "2027-01-01T23:35:28.690888+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 109 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -3°C (porywy do 109 km/h), w centrum 3°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 113 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 113 km/h), w centrum 3°C.",
   "beskidzka_traffic": {
     "status": "open",
     "label": "Płynnie",
-    "current_speed": 40,
+    "current_speed": 50,
     "free_flow_speed": 50,
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
     "temp": 3,
     "feels": -6,
-    "wind": 43,
-    "gusts": 99,
+    "wind": 45,
+    "gusts": 106,
     "desc": "pochmurno",
     "temp_min": 1
   },
@@ -23,38 +23,38 @@
     "temp": -3,
     "feels": -12,
     "wind": 42,
-    "gusts": 109,
-    "desc": "częściowe zachmurzenie",
+    "gusts": 113,
+    "desc": "pochmurno",
     "temp_min": -5
   },
   "summit_forecast": [
     {
-      "time": "23:00",
+      "time": "00:00",
       "temp": -3,
-      "gusts": 111,
+      "gusts": 113,
       "icon": "☁️",
       "desc": "pochmurno"
     },
     {
-      "time": "01:00",
+      "time": "02:00",
       "temp": -2,
-      "gusts": 104,
+      "gusts": 88,
+      "icon": "❄️",
+      "desc": "śnieg"
+    },
+    {
+      "time": "04:00",
+      "temp": -2,
+      "gusts": 76,
+      "icon": "❄️",
+      "desc": "śnieg"
+    },
+    {
+      "time": "06:00",
+      "temp": -2,
+      "gusts": 75,
       "icon": "❄️",
       "desc": "lekki śnieg"
-    },
-    {
-      "time": "03:00",
-      "temp": -2,
-      "gusts": 82,
-      "icon": "❄️",
-      "desc": "śnieg"
-    },
-    {
-      "time": "05:00",
-      "temp": -2,
-      "gusts": 77,
-      "icon": "❄️",
-      "desc": "śnieg"
     }
   ],
   "resorts": [
