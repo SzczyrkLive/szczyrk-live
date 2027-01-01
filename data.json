@@ -1,58 +1,58 @@
 {
-  "updated_at": "21:28",
-  "updated_iso": "2027-01-01T21:28:33.997748+01:00",
+  "updated_at": "22:09",
+  "updated_iso": "2027-01-01T22:09:01.774457+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 87 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -3°C (porywy do 87 km/h), w centrum 2°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 100 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 100 km/h), w centrum 2°C.",
   "beskidzka_traffic": {
     "status": "open",
     "label": "Płynnie",
-    "current_speed": 40,
+    "current_speed": 50,
     "free_flow_speed": 50,
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
     "temp": 2,
-    "feels": -4,
-    "wind": 28,
-    "gusts": 64,
+    "feels": -5,
+    "wind": 35,
+    "gusts": 82,
     "desc": "pochmurno",
     "temp_min": 1
   },
   "weather_summit": {
     "temp": -3,
-    "feels": -11,
-    "wind": 34,
-    "gusts": 87,
-    "desc": "pochmurno",
+    "feels": -12,
+    "wind": 38,
+    "gusts": 100,
+    "desc": "pogodnie",
     "temp_min": -5
   },
   "summit_forecast": [
     {
-      "time": "22:00",
+      "time": "23:00",
       "temp": -3,
-      "gusts": 101,
-      "icon": "☀️",
-      "desc": "pogodnie"
-    },
-    {
-      "time": "00:00",
-      "temp": -2,
-      "gusts": 109,
+      "gusts": 111,
       "icon": "☁️",
       "desc": "pochmurno"
     },
     {
-      "time": "02:00",
+      "time": "01:00",
       "temp": -2,
-      "gusts": 87,
+      "gusts": 104,
+      "icon": "❄️",
+      "desc": "lekki śnieg"
+    },
+    {
+      "time": "03:00",
+      "temp": -2,
+      "gusts": 82,
       "icon": "❄️",
       "desc": "śnieg"
     },
     {
-      "time": "04:00",
+      "time": "05:00",
       "temp": -2,
-      "gusts": 71,
+      "gusts": 77,
       "icon": "❄️",
       "desc": "śnieg"
     }
