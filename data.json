@@ -1,58 +1,58 @@
 {
-  "updated_at": "14:27",
-  "updated_iso": "2027-01-01T14:27:51.769459+01:00",
+  "updated_at": "15:20",
+  "updated_iso": "2027-01-01T15:20:20.443515+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 52 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -3°C (porywy do 52 km/h), w centrum 3°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 54 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -3°C (porywy do 54 km/h), w centrum 2°C.",
   "beskidzka_traffic": {
     "status": "partial",
     "label": "Utrudnienia",
-    "current_speed": 23,
+    "current_speed": 24,
     "free_flow_speed": 50,
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
-    "temp": 3,
-    "feels": -1,
-    "wind": 12,
-    "gusts": 32,
-    "desc": "bezchmurnie",
+    "temp": 2,
+    "feels": -3,
+    "wind": 19,
+    "gusts": 45,
+    "desc": "pogodnie",
     "temp_min": 1
   },
   "weather_summit": {
     "temp": -3,
     "feels": -9,
-    "wind": 20,
-    "gusts": 52,
-    "desc": "pogodnie",
+    "wind": 21,
+    "gusts": 54,
+    "desc": "bezchmurnie",
     "temp_min": -5
   },
   "summit_forecast": [
     {
-      "time": "15:00",
-      "temp": -3,
-      "gusts": 53,
+      "time": "16:00",
+      "temp": -4,
+      "gusts": 54,
       "icon": "☀️",
       "desc": "bezchmurnie"
     },
     {
-      "time": "17:00",
+      "time": "18:00",
       "temp": -4,
-      "gusts": 57,
+      "gusts": 56,
       "icon": "☀️",
       "desc": "bezchmurnie"
     },
     {
-      "time": "19:00",
+      "time": "20:00",
       "temp": -4,
-      "gusts": 66,
-      "icon": "☀️",
-      "desc": "pogodnie"
+      "gusts": 73,
+      "icon": "⛅",
+      "desc": "częściowe zachmurzenie"
     },
     {
-      "time": "21:00",
+      "time": "22:00",
       "temp": -3,
-      "gusts": 88,
+      "gusts": 99,
       "icon": "☁️",
       "desc": "pochmurno"
     }
