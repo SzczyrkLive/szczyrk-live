@@ -1,8 +1,10 @@
 import json
 import os
 import re
+import time
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
+import urllib.error
 import urllib.request
 
 # 1. Współrzędne i endpointy
@@ -36,18 +38,50 @@ def clean_html_text(fragment):
     return re.sub(r"\s+", " ", text).strip()
 
 
-def fetch_weather(lat, lon):
+def load_previous_data(path="data.json"):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def fetch_weather_both():
+    """Pobiera pogodę dla Centrum i Skrzycznego w JEDNYM zapytaniu (z retry przy HTTP 429)."""
+    lats = f"{LOCATIONS['center']['lat']},{LOCATIONS['summit']['lat']}"
+    lons = f"{LOCATIONS['center']['lon']},{LOCATIONS['summit']['lon']}"
     url = (
         f"https://api.open-meteo.com/v1/forecast?"
-        f"latitude={lat}&longitude={lon}"
+        f"latitude={lats}&longitude={lons}"
         f"&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code"
         f"&hourly=temperature_2m,wind_gusts_10m,weather_code"
         f"&daily=temperature_2m_min"
         f"&forecast_days=2"
         f"&timezone=Europe%2FWarsaw"
     )
-    with urllib.request.urlopen(url, timeout=15) as response:
-        return json.loads(response.read().decode("utf-8"))
+    req = urllib.request.Request(url, headers=HEADERS)
+
+    for attempt, wait_sec in enumerate((3, 8, 15), start=1):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            if isinstance(data, list) and len(data) >= 2:
+                return data[0], data[1]
+            raise ValueError("Nieoczekiwany format odpowiedzi Open-Meteo")
+        except urllib.error.HTTPError as e:
+            print(f"[WEATHER] HTTP {e.code} (próba {attempt}/3)")
+            if e.code == 429 and attempt < 3:
+                time.sleep(wait_sec)
+                continue
+            return None, None
+        except Exception as e:
+            print(f"[WEATHER] Błąd pobierania pogody (próba {attempt}/3): {e}")
+            if attempt < 3:
+                time.sleep(wait_sec)
+                continue
+            return None, None
+
+    return None, None
 
 
 def fetch_beskidzka_traffic():
@@ -216,7 +250,6 @@ def parse_smr_full():
             for txt in texts:
                 if not txt:
                     continue
-                # Zatrzymujemy się na pierwszej czystej liczbie (długość w metrach, np. 1434)
                 if re.match(r"^\d+$", txt):
                     break
                 name_parts.append(txt)
@@ -258,7 +291,6 @@ def parse_smr_full():
             tds = re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.S | re.I)
             texts = [clean_html_text(td) for td in tds]
 
-            # Znajdź nazwę trasy (pierwsza komórka z literami >= 3 znaki) i numer tuż przed nią
             name_idx = None
             for i, txt in enumerate(texts):
                 if len(re.findall(r"[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]", txt)) >= 3:
@@ -274,7 +306,6 @@ def parse_smr_full():
 
             slope_name = f"{slope_num} {texts[name_idx]}".strip()
 
-            # Pierwsza czysta liczba po nazwie to pokrywa śnieżna w cm
             snow_cm = None
             for txt in texts[name_idx + 1:]:
                 if re.match(r"^\d{1,3}$", txt):
@@ -327,7 +358,6 @@ def parse_cos_berg_full(cos_lifts_fallback):
         raw = fetch_url(API_COS_BERG)
         data = json.loads(raw)
 
-        # Pokrywa śnieżna z sekcji weather jeśli dostępna
         w_max = (data.get("weather") or {}).get("maxSnowCoverThickness")
         if isinstance(w_max, (int, float)) and w_max > 0:
             max_snow = int(w_max)
@@ -379,7 +409,6 @@ def parse_cos_berg_full(cos_lifts_fallback):
     except Exception as e:
         print(f"[BERG API] Błąd pobierania COS: {e}")
 
-    # Fallback: jeśli BERG nie zwrócił wyciągów, bierzemy B3/B4/B6 z API SMR
     if not cos_lifts and cos_lifts_fallback:
         cos_lifts = cos_lifts_fallback
 
@@ -432,7 +461,6 @@ def parse_bsa_full():
             if not (is_open or is_closed):
                 continue
 
-            # Zbuduj nazwę trasy z pierwszych sensownych komórek (pomijając status)
             name_parts = []
             for c in cells:
                 cl = c.lower()
@@ -466,7 +494,6 @@ def parse_bsa_full():
             open_trails = sum(1 for s in bsa_slopes if s["open"])
             closed_trails = len(bsa_slopes) - open_trails
         else:
-            # Niezawodny fallback z poprzedniej wersji
             html_low = html.lower()
             cells = re.findall(r"<td[^>]*>(.*?)</td>", html_low, flags=re.S)
             for cell in cells:
@@ -561,31 +588,41 @@ Zasady:
 
 def main():
     now_pl = datetime.now(timezone.utc).astimezone(ZoneInfo("Europe/Warsaw"))
-    c_data = fetch_weather(LOCATIONS["center"]["lat"], LOCATIONS["center"]["lon"])
-    s_data = fetch_weather(LOCATIONS["summit"]["lat"], LOCATIONS["summit"]["lon"])
+    prev_data = load_previous_data()
+    c_data, s_data = fetch_weather_both()
 
-    c_raw = c_data["current"]
-    s_raw = s_data["current"]
-    c_daily = c_data.get("daily", {})
-    s_daily = s_data.get("daily", {})
+    if c_data and s_data:
+        c_raw = c_data["current"]
+        s_raw = s_data["current"]
+        c_daily = c_data.get("daily", {})
+        s_daily = s_data.get("daily", {})
 
-    center = {
-        "temp": round(c_raw["temperature_2m"]),
-        "feels": round(c_raw["apparent_temperature"]),
-        "wind": round(c_raw["wind_speed_10m"]),
-        "gusts": round(c_raw["wind_gusts_10m"]),
-        "desc": weather_code_to_pl(c_raw["weather_code"]),
-        "temp_min": round(c_daily["temperature_2m_min"][0]) if c_daily.get("temperature_2m_min") else round(c_raw["temperature_2m"]),
-    }
-    summit = {
-        "temp": round(s_raw["temperature_2m"]),
-        "feels": round(s_raw["apparent_temperature"]),
-        "wind": round(s_raw["wind_speed_10m"]),
-        "gusts": round(s_raw["wind_gusts_10m"]),
-        "desc": weather_code_to_pl(s_raw["weather_code"]),
-        "temp_min": round(s_daily["temperature_2m_min"][0]) if s_daily.get("temperature_2m_min") else round(s_raw["temperature_2m"]),
-    }
-    summit_forecast = extract_next_hours(s_data, now_pl, offsets=(1, 3, 5, 7))
+        center = {
+            "temp": round(c_raw["temperature_2m"]),
+            "feels": round(c_raw["apparent_temperature"]),
+            "wind": round(c_raw["wind_speed_10m"]),
+            "gusts": round(c_raw["wind_gusts_10m"]),
+            "desc": weather_code_to_pl(c_raw["weather_code"]),
+            "temp_min": round(c_daily["temperature_2m_min"][0]) if c_daily.get("temperature_2m_min") else round(c_raw["temperature_2m"]),
+        }
+        summit = {
+            "temp": round(s_raw["temperature_2m"]),
+            "feels": round(s_raw["apparent_temperature"]),
+            "wind": round(s_raw["wind_speed_10m"]),
+            "gusts": round(s_raw["wind_gusts_10m"]),
+            "desc": weather_code_to_pl(s_raw["weather_code"]),
+            "temp_min": round(s_daily["temperature_2m_min"][0]) if s_daily.get("temperature_2m_min") else round(s_raw["temperature_2m"]),
+        }
+        summit_forecast = extract_next_hours(s_data, now_pl, offsets=(1, 3, 5, 7))
+    else:
+        print("[WEATHER] Open-Meteo niedostępne (429) — używam ostatnich danych pogodowych z data.json.")
+        center = prev_data.get("weather_center") or {
+            "temp": 0, "feels": 0, "wind": 0, "gusts": 0, "desc": "brak danych", "temp_min": 0
+        }
+        summit = prev_data.get("weather_summit") or {
+            "temp": 0, "feels": 0, "wind": 0, "gusts": 0, "desc": "brak danych", "temp_min": 0
+        }
+        summit_forecast = prev_data.get("summit_forecast") or []
 
     wind_alert = None
     if summit["gusts"] >= 45:
