@@ -1,60 +1,60 @@
 {
-  "updated_at": "18:58",
-  "updated_iso": "2027-01-01T18:58:31.828989+01:00",
+  "updated_at": "19:41",
+  "updated_iso": "2027-01-01T19:41:13.880126+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 61 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -3°C (porywy do 61 km/h), w centrum 1°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 67 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -4°C (porywy do 67 km/h), w centrum 1°C.",
   "beskidzka_traffic": {
     "status": "partial",
     "label": "Utrudnienia",
-    "current_speed": 33,
+    "current_speed": 35,
     "free_flow_speed": 49,
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
     "temp": 1,
-    "feels": -3,
-    "wind": 10,
-    "gusts": 42,
+    "feels": -4,
+    "wind": 16,
+    "gusts": 45,
     "desc": "bezchmurnie",
     "temp_min": 1
   },
   "weather_summit": {
-    "temp": -3,
+    "temp": -4,
     "feels": -10,
-    "wind": 23,
-    "gusts": 61,
+    "wind": 26,
+    "gusts": 67,
     "desc": "bezchmurnie",
     "temp_min": -5
   },
   "summit_forecast": [
     {
-      "time": "19:00",
-      "temp": -3,
-      "gusts": 64,
+      "time": "20:00",
+      "temp": -4,
+      "gusts": 71,
       "icon": "☀️",
       "desc": "bezchmurnie"
     },
     {
-      "time": "21:00",
-      "temp": -4,
-      "gusts": 82,
+      "time": "22:00",
+      "temp": -3,
+      "gusts": 101,
+      "icon": "☀️",
+      "desc": "pogodnie"
+    },
+    {
+      "time": "00:00",
+      "temp": -2,
+      "gusts": 109,
       "icon": "☁️",
       "desc": "pochmurno"
     },
     {
-      "time": "23:00",
+      "time": "02:00",
       "temp": -2,
-      "gusts": 104,
-      "icon": "☁️",
-      "desc": "pochmurno"
-    },
-    {
-      "time": "01:00",
-      "temp": -2,
-      "gusts": 94,
+      "gusts": 87,
       "icon": "❄️",
-      "desc": "lekki śnieg"
+      "desc": "śnieg"
     }
   ],
   "resorts": [
