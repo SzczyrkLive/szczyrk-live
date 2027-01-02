@@ -1,21 +1,21 @@
 {
-  "updated_at": "08:43",
-  "updated_iso": "2027-01-02T08:43:57.473743+01:00",
+  "updated_at": "09:34",
+  "updated_iso": "2027-01-02T09:34:14.009732+01:00",
   "season": "winter",
   "wind_alert": "Silny wiatr na Skrzycznem (porywy do 74 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
   "ai_verdict": "Na Skrzycznem -2°C (porywy do 74 km/h), w centrum 4°C.",
   "beskidzka_traffic": {
     "status": "open",
     "label": "Płynnie",
-    "current_speed": 50,
-    "free_flow_speed": 50,
+    "current_speed": 40,
+    "free_flow_speed": 49,
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
     "temp": 4,
     "feels": -2,
-    "wind": 28,
-    "gusts": 66,
+    "wind": 25,
+    "gusts": 64,
     "desc": "mżawka",
     "temp_min": 1
   },
@@ -29,30 +29,30 @@
   },
   "summit_forecast": [
     {
-      "time": "09:00",
+      "time": "10:00",
       "temp": -2,
-      "gusts": 75,
+      "gusts": 73,
       "icon": "❄️",
       "desc": "lekki śnieg"
     },
     {
-      "time": "11:00",
+      "time": "12:00",
       "temp": -2,
-      "gusts": 68,
-      "icon": "❄️",
-      "desc": "lekki śnieg"
-    },
-    {
-      "time": "13:00",
-      "temp": -2,
-      "gusts": 52,
+      "gusts": 60,
       "icon": "☁️",
       "desc": "pochmurno"
     },
     {
-      "time": "15:00",
+      "time": "14:00",
       "temp": -2,
-      "gusts": 45,
+      "gusts": 46,
+      "icon": "☁️",
+      "desc": "pochmurno"
+    },
+    {
+      "time": "16:00",
+      "temp": -3,
+      "gusts": 40,
       "icon": "☁️",
       "desc": "pochmurno"
     }
@@ -314,15 +314,37 @@
     {
       "id": "bsa",
       "name": "Beskid Sport Arena",
-      "status": "unknown",
-      "note": "Sprawdź trasy",
+      "status": "partial",
+      "note": "2/3 tras",
       "lifts_open": 0,
       "lifts_total": 0,
-      "slopes_open": 0,
-      "slopes_total": 0,
+      "slopes_open": 2,
+      "slopes_total": 3,
       "max_snow_cm": null,
       "lifts": [],
-      "slopes": [],
+      "slopes": [
+        {
+          "name": "1 — łatwa",
+          "open": true,
+          "difficulty": "green",
+          "snow_cm": null,
+          "night": false
+        },
+        {
+          "name": "3 — b. trudna",
+          "open": false,
+          "difficulty": "red",
+          "snow_cm": null,
+          "night": false
+        },
+        {
+          "name": "4 — łatwa",
+          "open": true,
+          "difficulty": "green",
+          "snow_cm": null,
+          "night": false
+        }
+      ],
       "url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie"
     }
   ],
