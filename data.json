@@ -1,9 +1,9 @@
 {
-  "updated_at": "02:47",
-  "updated_iso": "2027-01-02T02:47:36.580764+01:00",
+  "updated_at": "03:38",
+  "updated_iso": "2027-01-02T03:38:08.477810+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 84 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -2°C (porywy do 84 km/h), w centrum 3°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 78 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -2°C (porywy do 78 km/h), w centrum 3°C.",
   "beskidzka_traffic": {
     "status": "open",
     "label": "Płynnie",
@@ -13,46 +13,46 @@
   },
   "weather_center": {
     "temp": 3,
-    "feels": -4,
-    "wind": 34,
-    "gusts": 85,
+    "feels": -3,
+    "wind": 29,
+    "gusts": 79,
     "desc": "lekki deszcz",
     "temp_min": 1
   },
   "weather_summit": {
     "temp": -2,
     "feels": -9,
-    "wind": 29,
-    "gusts": 84,
+    "wind": 27,
+    "gusts": 78,
     "desc": "śnieg",
     "temp_min": -4
   },
   "summit_forecast": [
     {
-      "time": "03:00",
+      "time": "04:00",
       "temp": -2,
-      "gusts": 83,
+      "gusts": 74,
       "icon": "❄️",
       "desc": "śnieg"
     },
     {
-      "time": "05:00",
+      "time": "06:00",
       "temp": -2,
-      "gusts": 75,
-      "icon": "❄️",
-      "desc": "śnieg"
-    },
-    {
-      "time": "07:00",
-      "temp": -2,
-      "gusts": 71,
+      "gusts": 76,
       "icon": "❄️",
       "desc": "lekki śnieg"
     },
     {
-      "time": "09:00",
+      "time": "08:00",
       "temp": -2,
       "gusts": 78,
+      "icon": "☁️",
+      "desc": "pochmurno"
+    },
+    {
+      "time": "10:00",
+      "temp": -2,
+      "gusts": 69,
       "icon": "☁️",
       "desc": "pochmurno"
     }
