@@ -1,9 +1,9 @@
 {
-  "updated_at": "06:33",
-  "updated_iso": "2027-01-02T06:33:11.431103+01:00",
+  "updated_at": "07:35",
+  "updated_iso": "2027-01-02T07:35:23.771575+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 73 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -1°C (porywy do 73 km/h), w centrum 4°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 71 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -2°C (porywy do 71 km/h), w centrum 4°C.",
   "beskidzka_traffic": {
     "status": "open",
     "label": "Płynnie",
@@ -14,45 +14,45 @@
   "weather_center": {
     "temp": 4,
     "feels": -2,
-    "wind": 28,
-    "gusts": 71,
-    "desc": "pochmurno",
+    "wind": 27,
+    "gusts": 63,
+    "desc": "mżawka",
     "temp_min": 1
   },
   "weather_summit": {
-    "temp": -1,
+    "temp": -2,
     "feels": -8,
-    "wind": 27,
-    "gusts": 73,
-    "desc": "mżawka",
+    "wind": 26,
+    "gusts": 71,
+    "desc": "lekki śnieg",
     "temp_min": -4
   },
   "summit_forecast": [
     {
-      "time": "07:00",
-      "temp": -1,
-      "gusts": 71,
-      "icon": "🌧️",
-      "desc": "mżawka"
-    },
-    {
-      "time": "09:00",
+      "time": "08:00",
       "temp": -2,
-      "gusts": 78,
-      "icon": "☁️",
-      "desc": "pochmurno"
-    },
-    {
-      "time": "11:00",
-      "temp": -2,
-      "gusts": 67,
+      "gusts": 72,
       "icon": "❄️",
       "desc": "lekki śnieg"
     },
     {
-      "time": "13:00",
+      "time": "10:00",
       "temp": -2,
-      "gusts": 52,
+      "gusts": 73,
+      "icon": "❄️",
+      "desc": "lekki śnieg"
+    },
+    {
+      "time": "12:00",
+      "temp": -2,
+      "gusts": 60,
+      "icon": "☁️",
+      "desc": "pochmurno"
+    },
+    {
+      "time": "14:00",
+      "temp": -2,
+      "gusts": 46,
       "icon": "☁️",
       "desc": "pochmurno"
     }
@@ -62,8 +62,8 @@
       "id": "smr",
       "name": "Szczyrk Mountain Resort",
       "status": "partial",
-      "note": "5/6 kolei • 6/15 tras",
-      "lifts_open": 5,
+      "note": "2/6 kolei • 6/15 tras",
+      "lifts_open": 2,
       "lifts_total": 6,
       "slopes_open": 6,
       "slopes_total": 15,
@@ -71,7 +71,7 @@
       "lifts": [
         {
           "name": "A1 Szczyrk Gondola - Hala Skrzyczeńska",
-          "open": true,
+          "open": false,
           "type": "Gondola"
         },
         {
@@ -86,12 +86,12 @@
         },
         {
           "name": "B5 Hala Skrzyczeńska - Zbójnicka Kopa",
-          "open": true,
+          "open": false,
           "type": "Kanapa"
         },
         {
           "name": "C3 Hala Skrzyczeńska - Małe Skrzyczne",
-          "open": true,
+          "open": false,
           "type": ""
         },
         {
