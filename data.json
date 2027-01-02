@@ -1,58 +1,58 @@
 {
-  "updated_at": "09:34",
-  "updated_iso": "2027-01-02T09:34:14.009732+01:00",
+  "updated_at": "10:28",
+  "updated_iso": "2027-01-02T10:28:45.061247+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 74 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -2°C (porywy do 74 km/h), w centrum 4°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 70 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -2°C (porywy do 70 km/h), w centrum 4°C.",
   "beskidzka_traffic": {
-    "status": "open",
-    "label": "Płynnie",
-    "current_speed": 40,
+    "status": "partial",
+    "label": "Utrudnienia",
+    "current_speed": 34,
     "free_flow_speed": 49,
     "url": "https://www.google.com/maps/dir/Buczkowice/Szczyrk+Gondola/"
   },
   "weather_center": {
     "temp": 4,
     "feels": -2,
-    "wind": 25,
-    "gusts": 64,
-    "desc": "mżawka",
+    "wind": 24,
+    "gusts": 55,
+    "desc": "bezchmurnie",
     "temp_min": 1
   },
   "weather_summit": {
     "temp": -2,
     "feels": -8,
-    "wind": 26,
-    "gusts": 74,
-    "desc": "lekki śnieg",
+    "wind": 24,
+    "gusts": 70,
+    "desc": "pochmurno",
     "temp_min": -4
   },
   "summit_forecast": [
     {
-      "time": "10:00",
+      "time": "11:00",
       "temp": -2,
-      "gusts": 73,
+      "gusts": 71,
+      "icon": "☁️",
+      "desc": "pochmurno"
+    },
+    {
+      "time": "13:00",
+      "temp": -2,
+      "gusts": 54,
       "icon": "❄️",
-      "desc": "lekki śnieg"
+      "desc": "śnieg"
     },
     {
-      "time": "12:00",
+      "time": "15:00",
       "temp": -2,
-      "gusts": 60,
+      "gusts": 37,
       "icon": "☁️",
       "desc": "pochmurno"
     },
     {
-      "time": "14:00",
-      "temp": -2,
-      "gusts": 46,
-      "icon": "☁️",
-      "desc": "pochmurno"
-    },
-    {
-      "time": "16:00",
+      "time": "17:00",
       "temp": -3,
-      "gusts": 40,
+      "gusts": 35,
       "icon": "☁️",
       "desc": "pochmurno"
     }
@@ -213,8 +213,8 @@
       "id": "cos",
       "name": "COS Skrzyczne",
       "status": "partial",
-      "note": "3/6 kolei • 4/8 tras",
-      "lifts_open": 3,
+      "note": "5/6 kolei • 4/8 tras",
+      "lifts_open": 5,
       "lifts_total": 6,
       "slopes_open": 4,
       "slopes_total": 8,
@@ -227,12 +227,12 @@
         },
         {
           "name": "B4 Jaworzyna-Skrzyczne kolej (4os.)",
-          "open": false,
+          "open": true,
           "type": "Kanapa"
         },
         {
           "name": "B6 Doliny-Skrzyczne kolej (6os.)",
-          "open": false,
+          "open": true,
           "type": "Kanapa"
         },
         {
