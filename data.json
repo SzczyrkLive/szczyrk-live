@@ -1,9 +1,9 @@
 {
-  "updated_at": "07:35",
-  "updated_iso": "2027-01-02T07:35:23.771575+01:00",
+  "updated_at": "08:43",
+  "updated_iso": "2027-01-02T08:43:57.473743+01:00",
   "season": "winter",
-  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 71 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
-  "ai_verdict": "Na Skrzycznem -2°C (porywy do 71 km/h), w centrum 4°C.",
+  "wind_alert": "Silny wiatr na Skrzycznem (porywy do 74 km/h) — możliwe wstrzymanie kolei linowych i gondoli. Sprawdź komunikaty ośrodków.",
+  "ai_verdict": "Na Skrzycznem -2°C (porywy do 74 km/h), w centrum 4°C.",
   "beskidzka_traffic": {
     "status": "open",
     "label": "Płynnie",
@@ -14,8 +14,8 @@
   "weather_center": {
     "temp": 4,
     "feels": -2,
-    "wind": 27,
-    "gusts": 63,
+    "wind": 28,
+    "gusts": 66,
     "desc": "mżawka",
     "temp_min": 1
   },
@@ -23,36 +23,36 @@
     "temp": -2,
     "feels": -8,
     "wind": 26,
-    "gusts": 71,
+    "gusts": 74,
     "desc": "lekki śnieg",
     "temp_min": -4
   },
   "summit_forecast": [
     {
-      "time": "08:00",
+      "time": "09:00",
       "temp": -2,
-      "gusts": 72,
+      "gusts": 75,
       "icon": "❄️",
       "desc": "lekki śnieg"
     },
     {
-      "time": "10:00",
+      "time": "11:00",
       "temp": -2,
-      "gusts": 73,
+      "gusts": 68,
       "icon": "❄️",
       "desc": "lekki śnieg"
     },
     {
-      "time": "12:00",
+      "time": "13:00",
       "temp": -2,
-      "gusts": 60,
+      "gusts": 52,
       "icon": "☁️",
       "desc": "pochmurno"
     },
     {
-      "time": "14:00",
+      "time": "15:00",
       "temp": -2,
-      "gusts": 46,
+      "gusts": 45,
       "icon": "☁️",
       "desc": "pochmurno"
     }
@@ -62,8 +62,8 @@
       "id": "smr",
       "name": "Szczyrk Mountain Resort",
       "status": "partial",
-      "note": "2/6 kolei • 6/15 tras",
-      "lifts_open": 2,
+      "note": "1/6 kolei • 6/15 tras",
+      "lifts_open": 1,
       "lifts_total": 6,
       "slopes_open": 6,
       "slopes_total": 15,
@@ -76,7 +76,7 @@
         },
         {
           "name": "B1 Solisko - Hala Skrzyczeńska",
-          "open": true,
+          "open": false,
           "type": "Kanapa"
         },
         {
@@ -213,8 +213,8 @@
       "id": "cos",
       "name": "COS Skrzyczne",
       "status": "partial",
-      "note": "5/6 kolei • 4/8 tras",
-      "lifts_open": 5,
+      "note": "3/6 kolei • 4/8 tras",
+      "lifts_open": 3,
       "lifts_total": 6,
       "slopes_open": 4,
       "slopes_total": 8,
@@ -227,12 +227,12 @@
         },
         {
           "name": "B4 Jaworzyna-Skrzyczne kolej (4os.)",
-          "open": true,
+          "open": false,
           "type": "Kanapa"
         },
         {
           "name": "B6 Doliny-Skrzyczne kolej (6os.)",
-          "open": true,
+          "open": false,
           "type": "Kanapa"
         },
         {
@@ -314,37 +314,15 @@
     {
       "id": "bsa",
       "name": "Beskid Sport Arena",
-      "status": "partial",
-      "note": "2/3 tras",
+      "status": "unknown",
+      "note": "Sprawdź trasy",
       "lifts_open": 0,
       "lifts_total": 0,
-      "slopes_open": 2,
-      "slopes_total": 3,
+      "slopes_open": 0,
+      "slopes_total": 0,
       "max_snow_cm": null,
       "lifts": [],
-      "slopes": [
-        {
-          "name": "1 — łatwa",
-          "open": true,
-          "difficulty": "green",
-          "snow_cm": null,
-          "night": false
-        },
-        {
-          "name": "3 — b. trudna",
-          "open": false,
-          "difficulty": "red",
-          "snow_cm": null,
-          "night": false
-        },
-        {
-          "name": "4 — łatwa",
-          "open": true,
-          "difficulty": "green",
-          "snow_cm": null,
-          "night": false
-        }
-      ],
+      "slopes": [],
       "url": "https://beskidsportarena.pl/szczyrk-trasy-narciarskie"
     }
   ],
